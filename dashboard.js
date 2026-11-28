@@ -55,7 +55,7 @@
 
     /* donut */
     var R = 50, CIRC = 2 * Math.PI * R;
-    var segs = [['Mapped', mapped, 'rgba(255,255,255,.55)'], ['In review', review, 'rgba(255,255,255,.22)'], ['Flagged', flagged, '#c7ff42']];
+    var segs = [['Mapped', mapped, 'rgba(255,255,255,.55)'], ['In review', review, 'rgba(255,255,255,.22)'], ['Flagged', flagged, '#B51226']];
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 132 132'); svg.setAttribute('class', 'donut'); svg.setAttribute('role', 'img');
