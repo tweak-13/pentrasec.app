@@ -1,0 +1,181 @@
+/* ==========================================================
+   PentraSec — base: tokens, reset, typography, utilities
+   ========================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --s1: #030303;
+  --s2: #080808;
+  --s3: #0e0e0e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --tx: #f5f5f5;
+  --tx2: #777777;
+  --tx2b: #8e8e8e;           /* long-form secondary copy, slightly lifted for legibility */
+  --acc: #c7ff42;
+  --acc-dim: rgba(199, 255, 66, 0.12);
+  --acc-line: rgba(199, 255, 66, 0.35);
+
+  --font: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --container: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-y: clamp(88px, 13vw, 170px);
+  --nav-h: 56px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --r: 14px;
+  --r-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body.is-locked { overflow: hidden; }
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, h4, p, figure { margin: 0; }
+
+::selection { background: var(--acc); color: #000; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* scrollbar */
+html { scrollbar-color: #222 #000; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #1c1c1c; border: 2px solid #000; border-radius: 10px; }
+
+/* ---------- layout ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { position: relative; padding-block: var(--section-y); }
+.section--surface {
+  background: var(--s1);
+  border-block: 1px solid var(--line);
+}
+
+.skip-link {
+  position: fixed; left: 16px; top: -60px; z-index: 1000;
+  background: var(--acc); color: #000; padding: 10px 16px; border-radius: 8px;
+  font-weight: 500; transition: top .2s var(--ease);
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- typography ---------- */
+.display {
+  font-size: clamp(2.6rem, 7.2vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+.h2 {
+  font-size: clamp(2.1rem, 5vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  max-width: 18ch;
+}
+.dim { color: var(--tx2); }
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx2);
+}
+.label b { color: #3a3a3a; font-weight: 400; margin-inline: .35em; }
+.idx { color: var(--acc); margin-right: .8em; }
+
+.section-head { display: grid; gap: 22px; margin-bottom: clamp(48px, 7vw, 88px); }
+.section-head__sub { max-width: 56ch; color: var(--tx2b); font-size: clamp(1rem, 1.3vw, 1.125rem); }
+
+/* ---------- reveal (progressive enhancement) ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* ---------- scroll progress ---------- */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; height: 1px; z-index: 120; pointer-events: none;
+}
+.scroll-progress span {
+  display: block; height: 100%; width: 100%;
+  background: var(--acc); transform-origin: 0 50%; transform: scaleX(0);
+}
+
+/* ---------- cursor ---------- */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .js .cursor {
+    display: block; position: fixed; left: 0; top: 0; z-index: 300; pointer-events: none;
+    width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 50%;
+    opacity: 0; mix-blend-mode: difference;
+    transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease),
+                opacity .3s, border-color .3s, background .3s;
+    will-change: transform;
+  }
+  .js .cursor.is-visible { opacity: 1; }
+  .js .cursor.is-active {
+    width: 58px; height: 58px; margin: -29px 0 0 -29px;
+    border-color: rgba(255,255,255,.9); background: rgba(255,255,255,.08);
+  }
+  .js .cursor.is-down { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+  .cursor { display: none !important; }
+}
