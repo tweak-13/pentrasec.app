@@ -399,30 +399,25 @@
       <div class="container">
         <header class="section-head">
           <p class="label reveal"><span class="idx">03</span> The Intelligence Interface</p>
-          <h2 id="plat-title" class="h2 reveal">A security workspace, <span class="dim">reimagined.</span></h2>
-          <p class="section-head__sub reveal">A concept for how PentraSec thinks about security intelligence: one place to see the attack surface, the findings, and the path to remediation. Everything shown is demonstration data.</p>
+          <h2 id="plat-title" class="h2 reveal">A security workspace, <span class="dim">built for real assessments.</span></h2>
+          <p class="section-head__sub reveal">Define an authorised target, choose an assessment profile and review the testing technologies assigned to the work. Live results will appear when the scanner service is connected.</p>
         </header>
-
-        <div class="app reveal" id="app" aria-label="Interactive concept of a PentraSec security intelligence workspace using demonstration data">
+        <div class="app reveal" id="app" aria-label="PentraSec assessment workspace">
           <div class="app__bar">
-            <div class="app__crumbs"><span class="app__ws">demo-workspace</span><span class="app__sep">/</span><span id="appView">Overview</span></div>
-            <span class="badge badge--demo" title="All data in this interface is fictional sample data">Demonstration data</span>
+            <div class="app__crumbs"><span class="app__ws">pentrasec-workspace</span><span class="app__sep">/</span><span id="appView">New assessment</span></div>
+            <span class="badge badge--demo">Assessment setup</span>
           </div>
           <div class="app__body">
-            <nav class="app__side" aria-label="Workspace views">
-              <button class="side-btn is-active" data-view="overview" type="button"><i class="ico ico--grid"></i>Overview</button>
-              <button class="side-btn" data-view="assets" type="button"><i class="ico ico--globe"></i>Assets</button>
-              <button class="side-btn" data-view="api" type="button"><i class="ico ico--code"></i>API inventory</button>
-              <button class="side-btn" data-view="findings" type="button"><i class="ico ico--shield"></i>Findings</button>
-              <button class="side-btn" data-view="remediation" type="button"><i class="ico ico--flow"></i>Remediation</button>
-              <p class="app__side-note label">Sample environment<br><span>example.test</span></p>
+            <nav class="app__side" aria-label="Assessment workspace">
+              <button class="side-btn is-active" data-view="overview" type="button"><i class="ico ico--grid"></i>New assessment</button>
+              <button class="side-btn" data-view="tools" type="button"><i class="ico ico--code"></i>Testing engines</button>
+              <button class="side-btn" data-view="results" type="button"><i class="ico ico--shield"></i>Results</button>
+              <p class="app__side-note label">Assessment scope<br><span>Owner-authorised targets only</span></p>
             </nav>
-            <div class="app__main" id="appMain">
-              <noscript><p class="noscript">The interactive workspace concept requires JavaScript.</p></noscript>
-            </div>
+            <div class="app__main" id="appMain"><noscript><p class="noscript">The assessment workspace requires JavaScript.</p></noscript></div>
           </div>
         </div>
-        <p class="label app__disclaimer reveal">All hosts, endpoints, findings and figures are fictional, use reserved example domains, and do not represent real customers or live systems.</p>
+        <p class="label app__disclaimer reveal">No sample assets, findings, counts or scan results are displayed. A request will only be executable after target verification, explicit authorisation and scanner-worker deployment.</p>
       </div>
     </section>
 
