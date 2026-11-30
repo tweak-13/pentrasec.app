@@ -132,51 +132,49 @@ using (user_id=(select auth.uid()));
 create policy "create own workspace" on public.workspaces for insert to authenticated
 with check (created_by=(select auth.uid()));
 create policy "read member workspaces" on public.workspaces for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=id and m.user_id=(select auth.uid())));
+using (created_by=(select auth.uid()) or exists(select 1 from public.workspace_members m where m.workspace_id=workspaces.id and m.user_id=(select auth.uid())));
 create policy "creator adds self as owner" on public.workspace_members for insert to authenticated
 with check (user_id=(select auth.uid()) and role='owner' and exists(
  select 1 from public.workspaces w where w.id=workspace_id and w.created_by=(select auth.uid())
 ));
 create policy "analysts add targets" on public.targets for insert to authenticated
 with check (created_by=(select auth.uid()) and exists(
- select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','analyst')
+ select 1 from public.workspace_members m where m.workspace_id=targets.workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','analyst')
 ));
 create policy "members read targets" on public.targets for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
-create policy "admins update targets" on public.targets for update to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin')))
-with check (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin')));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=targets.workspace_id and m.user_id=(select auth.uid())));
+-- Target verification status is server-managed; no browser UPDATE policy is granted.
 create policy "analysts record authorisation" on public.target_authorizations for insert to authenticated
 with check (authorized_by=(select auth.uid()) and exists(
  select 1 from public.targets t join public.workspace_members m on m.workspace_id=t.workspace_id
- where t.id=target_id and t.workspace_id=workspace_id and t.verification_status='verified'
+ where t.id=target_authorizations.target_id and t.workspace_id=target_authorizations.workspace_id and t.verification_status='verified'
  and m.user_id=(select auth.uid()) and m.role in ('owner','admin','analyst')
 ));
 create policy "members read authorisations" on public.target_authorizations for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=target_authorizations.workspace_id and m.user_id=(select auth.uid())));
 create policy "members read assessment requests" on public.assessment_requests for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=assessment_requests.workspace_id and m.user_id=(select auth.uid())));
 create policy "authorised analysts request assessments" on public.assessment_requests for insert to authenticated
 with check (
  requested_by=(select auth.uid()) and status='requested'
- and exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','analyst'))
- and exists(select 1 from public.targets t where t.id=target_id and t.workspace_id=workspace_id and t.verification_status='verified')
- and exists(select 1 from public.target_authorizations a where a.id=authorization_id and a.target_id=target_id and a.workspace_id=workspace_id and a.authorized_by=(select auth.uid()) and a.revoked_at is null and a.expires_at>now())
+ and exists(select 1 from public.workspace_members m where m.workspace_id=assessment_requests.workspace_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin','analyst'))
+ and exists(select 1 from public.targets t where t.id=assessment_requests.target_id and t.workspace_id=assessment_requests.workspace_id and t.verification_status='verified')
+ and exists(select 1 from public.target_authorizations a where a.id=assessment_requests.authorization_id and a.target_id=assessment_requests.target_id and a.workspace_id=assessment_requests.workspace_id and a.authorized_by=(select auth.uid()) and a.revoked_at is null and a.expires_at>now())
 );
 -- Browser users can read results but cannot write scanner-owned records.
 create policy "members read scan runs" on public.scan_runs for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=scan_runs.workspace_id and m.user_id=(select auth.uid())));
 create policy "members read assets" on public.assets for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=assets.workspace_id and m.user_id=(select auth.uid())));
 create policy "members read endpoints" on public.endpoints for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=endpoints.workspace_id and m.user_id=(select auth.uid())));
 create policy "members read findings" on public.findings for select to authenticated
-using (exists(select 1 from public.workspace_members m where m.workspace_id=workspace_id and m.user_id=(select auth.uid())));
+using (exists(select 1 from public.workspace_members m where m.workspace_id=findings.workspace_id and m.user_id=(select auth.uid())));
 
 revoke all on public.workspaces,public.workspace_members,public.targets,public.target_authorizations,public.assessment_requests,public.scan_runs,public.assets,public.endpoints,public.findings from anon;
 grant select,insert on public.workspaces to authenticated;
 grant select,insert on public.workspace_members to authenticated;
-grant select,insert,update on public.targets to authenticated;
+grant select,insert on public.targets to authenticated;
 grant select,insert on public.target_authorizations to authenticated;
 grant select,insert on public.assessment_requests to authenticated;
 grant select on public.scan_runs,public.assets,public.endpoints,public.findings to authenticated;
