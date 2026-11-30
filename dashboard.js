@@ -44,7 +44,27 @@
     var review = count(a, function (x) { return x.status === 'In review'; });
     var flagged = count(a, function (x) { return x.status === 'Flagged'; });
     var validated = count(data.findings, function (f) { return f.validation === 'Validated'; });
-    var fixed = count(data.findings, function (f) { return f.remediation === 'Fixed'; });
+    var inValidation = count(data.findings, function (f) { return f.validation === 'In validation'; });
+    var falsePositives = count(data.findings, function (f) { return f.validation === 'False positive'; });
+    var fixed = count(real, function (f) { return f.remediation === 'Fixed'; });
+    var sevs = ['Critical', 'High', 'Medium', 'Low'];
+    var sevCounts = sevs.map(function (s) { return count(real, function (f) { return f.severity === s; }); });
+    var steps = ['Open', 'In progress', 'Retest', 'Fixed'];
+    var rc = steps.map(function (s) { return count(real, function (f) { return f.remediation === s; }); });
+    var pct = real.length ? Math.round(rc[3] / real.length * 100) : 0;
+
+    var heading = h('div', { class: 'overview-head' }, [
+      h('div', {}, [
+        h('span', { class: 'label', text: 'SECURITY POSTURE / SAMPLE ENVIRONMENT' }),
+        h('h3', { class: 'overview-title', text: 'Environment overview' }),
+        h('p', { class: 'overview-subtitle', text: 'A consolidated view of discovered exposure, validated risk and remediation progress.' })
+      ]),
+      h('div', { class: 'overview-environment' }, [
+        h('span', { class: 'overview-env-dot' }),
+        h('span', { class: 'label', text: 'SAMPLE TARGET' }),
+        h('b', { text: 'example.test' })
+      ])
+    ]);
 
     var kpis = h('div', { class: 'kpis' }, [
       kpi(a.length, 'Assets discovered'),
@@ -53,9 +73,8 @@
       kpi(fixed, 'Findings remediated')
     ]);
 
-    /* donut */
     var R = 50, CIRC = 2 * Math.PI * R;
-    var segs = [['Mapped', mapped, 'rgba(255,255,255,.55)'], ['In review', review, 'rgba(255,255,255,.22)'], ['Flagged', flagged, '#B51226']];
+    var segs = [['Mapped', mapped, 'rgba(255,255,255,.62)'], ['In review', review, 'rgba(255,255,255,.25)'], ['Flagged', flagged, '#B51226']];
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 132 132'); svg.setAttribute('class', 'donut'); svg.setAttribute('role', 'img');
@@ -69,7 +88,7 @@
       c.setAttribute('transform', 'rotate(-90 66 66)');
       c.setAttribute('stroke-dasharray', '0 ' + CIRC);
       c.setAttribute('stroke-dashoffset', -offset);
-      c.setAttribute('stroke-linecap', 'butt');
+      c.setAttribute('stroke-linecap', 'round');
       svg.appendChild(c); arcs.push([c, Math.max(len - 2, 0)]);
       offset += len;
     });
@@ -78,55 +97,79 @@
     svg.appendChild(t1); svg.appendChild(t2);
     requestAnimationFrame(function () { requestAnimationFrame(function () { arcs.forEach(function (x) { x[0].setAttribute('stroke-dasharray', x[1] + ' ' + CIRC); }); }); });
 
-    var surface = h('div', { class: 'card' }, [
+    var surface = h('div', { class: 'card card--surface' }, [
       cardHead('Attack surface overview', 'assets'),
-      h('div', { class: 'donut-wrap' }, [svg, h('ul', { class: 'legend' }, segs.map(function (s) {
-        return h('li', {}, [h('i', { style: 'background:' + s[2] }), s[0], h('b', { text: String(s[1]) })]);
-      }))]),
-      h('p', { class: 'view-note', text: count(a, function (x) { return x.exposure === 'Forgotten'; }) + ' of ' + a.length + ' assets were not in the sample client’s own inventory.' })
+      h('div', { class: 'surface-visual' }, [
+        svg,
+        h('ul', { class: 'legend' }, segs.map(function (s) {
+          return h('li', {}, [h('i', { style: 'background:' + s[2] }), s[0], h('b', { text: String(s[1]) })]);
+        }))
+      ]),
+      h('div', { class: 'surface-callout' }, [
+        h('span', { class: 'surface-callout__number', text: String(count(a, function (x) { return x.exposure === 'Forgotten'; })) }),
+        h('p', {}, ['Assets discovered outside the sample client’s own inventory.'])
+      ])
     ]);
 
-    /* risk classification */
-    var sevs = ['Critical', 'High', 'Medium', 'Low'];
-    var sevCounts = sevs.map(function (s) { return count(real, function (f) { return f.severity === s; }); });
     var max = Math.max.apply(null, sevCounts.concat([1]));
-    var bars = h('div', { class: 'bars' }, sevs.map(function (s, i) {
+    var bars = h('div', { class: 'bars risk-bars' }, sevs.map(function (s, i) {
       var fill = h('span', { class: 'bar__fill' });
       fill.dataset.w = (sevCounts[i] / max * 100) + '%';
-      return h('div', { class: 'bar sev--' + s.toLowerCase() }, [h('span', { text: s }), h('span', { class: 'bar__track' }, [fill]), h('b', { text: String(sevCounts[i]) })]);
+      return h('div', { class: 'bar sev--' + s.toLowerCase() }, [
+        h('span', { class: 'risk-label' }, [sevDot(s), s]),
+        h('span', { class: 'bar__track' }, [fill]),
+        h('b', { text: String(sevCounts[i]) })
+      ]);
     }));
-    var risk = h('div', { class: 'card' }, [
-      cardHead('Risk classification', 'findings'), bars,
-      h('p', { class: 'view-note', text: 'Validated and in-validation findings only. False positives are excluded.' })
+    var risk = h('div', { class: 'card card--risk' }, [
+      cardHead('Risk classification', 'findings'),
+      h('div', { class: 'risk-total' }, [
+        h('strong', { text: String(real.length) }),
+        h('span', { class: 'label', text: 'CONFIRMED + IN VALIDATION' })
+      ]),
+      bars,
+      h('p', { class: 'view-note', text: 'False positives are excluded from severity totals.' })
     ]);
 
-    /* validation status */
-    var vs = [['Validated', 'var(--acc)'], ['In validation', 'rgba(255,255,255,.55)'], ['False positive', '#3a3a3a']];
-    var vc = vs.map(function (v) { return count(data.findings, function (f) { return f.validation === v[0]; }); });
-    var validation = h('div', { class: 'card' }, [
+    var validationSegments = [
+      ['Validated', validated, 'var(--acc)'],
+      ['In validation', inValidation, 'rgba(255,255,255,.55)'],
+      ['False positive', falsePositives, 'rgba(255,255,255,.16)']
+    ];
+    var validation = h('div', { class: 'card card--validation' }, [
       cardHead('Validation status', 'findings'),
-      h('div', { class: 'seg', role: 'img', 'aria-label': vs.map(function (v, i) { return vc[i] + ' ' + v[0]; }).join(', ') },
-        vs.map(function (v, i) { var s = h('span', { style: 'background:' + v[1] }); s.style.flex = String(vc[i]); return vc[i] ? s : null; })),
-      h('ul', { class: 'legend' }, vs.map(function (v, i) { return h('li', {}, [h('i', { style: 'background:' + v[1] }), v[0], h('b', { text: String(vc[i]) })]); })),
-      h('p', { class: 'view-note', text: 'Every reported finding is confirmed by hand. Tool output alone is never reported.' })
-    ]);
-
-    /* remediation tracking */
-    var steps = ['Open', 'In progress', 'Retest', 'Fixed'];
-    var rc = steps.map(function (s) { return count(real, function (f) { return f.remediation === s; }); });
-    var pct = Math.round(rc[3] / real.length * 100);
-    var track = h('div', { class: 'card' }, [
-      cardHead('Remediation tracking', 'remediation'),
-      h('div', { class: 'bars' }, steps.map(function (s, i) {
-        var fill = h('span', { class: 'bar__fill', style: '--c:' + (i === 3 ? 'var(--acc)' : 'rgba(255,255,255,.5)') });
-        fill.dataset.w = (rc[i] / real.length * 100) + '%';
-        return h('div', { class: 'bar', style: 'grid-template-columns:84px 1fr 24px' }, [h('span', { text: s }), h('span', { class: 'bar__track' }, [fill]), h('b', { text: String(rc[i]) })]);
+      h('div', { class: 'validation-total' }, [
+        h('strong', { text: String(validated) }),
+        h('span', {}, ['confirmed by human review'])
+      ]),
+      h('div', { class: 'seg validation-seg', role: 'img', 'aria-label': validationSegments.map(function (v) { return v[1] + ' ' + v[0]; }).join(', ') },
+        validationSegments.map(function (v) { var s = h('span', { style: 'background:' + v[2] }); s.style.flex = String(v[1]); return v[1] ? s : null; })),
+      h('ul', { class: 'legend legend--inline' }, validationSegments.map(function (v) {
+        return h('li', {}, [h('i', { style: 'background:' + v[2] }), v[0], h('b', { text: String(v[1]) })]);
       })),
-      h('p', { class: 'view-note', text: pct + '% of confirmed findings are fixed in this sample.' })
+      h('p', { class: 'view-note', text: 'Tool output alone is never reported as a confirmed finding.' })
     ]);
 
-    var frag = h('div', { class: 'app__main-inner', style: 'display:grid;gap:14px' }, [kpis, h('div', { class: 'ov-grid' }, [surface, risk, validation, track])]);
-    return frag;
+    var track = h('div', { class: 'card card--remediation' }, [
+      cardHead('Remediation tracking', 'remediation'),
+      h('div', { class: 'remediation-headline' }, [
+        h('div', {}, [h('strong', { text: pct + '%' }), h('span', { class: 'label', text: 'FIXED' })]),
+        h('p', { text: 'of confirmed findings have been remediated in this sample.' })
+      ]),
+      h('div', { class: 'remediation-progress' }, [h('span', { style: 'width:' + pct + '%' })]),
+      h('div', { class: 'remediation-stages' }, steps.map(function (s, i) {
+        return h('div', { class: 'remediation-stage' }, [
+          h('span', { class: 'remediation-stage__name', text: s }),
+          h('b', { text: String(rc[i]) })
+        ]);
+      }))
+    ]);
+
+    return h('div', { class: 'app__main-inner overview-layout' }, [
+      heading,
+      kpis,
+      h('div', { class: 'overview-grid' }, [surface, risk, validation, track])
+    ]);
   }
   function kpi(n, label) { return h('div', { class: 'kpi' }, [h('b', { text: String(n) }), h('span', { text: label })]); }
   function cardHead(title, view) {
