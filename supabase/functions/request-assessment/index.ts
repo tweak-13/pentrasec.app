@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") ?? "https://pentrasec.app",
@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
   if (!authorization?.startsWith("Bearer ")) return json({ error: "authentication_required" }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  const key = Deno.env.get("SUPABASE_ANON_KEY") ?? (() => {\n    const keys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");\n    if (!keys) return undefined;\n    try { return JSON.parse(keys).default as string | undefined; } catch { return undefined; }\n  })();
   if (!url || !key) return json({ error: "server_configuration_missing" }, 500);
 
   try {
@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
       workspace_id: target.workspace_id, target_id: target.id, authorization_id: scopeAuth.id,
       requested_by: userData.user.id, profile, notes, status: "requested",
     }).select("id,status,requested_at").single();
-    if (insertError) return json({ error: "assessment_request_rejected", detail: insertError.message }, 403);
+    if (insertError) return json({ error: "assessment_request_rejected" }, 403);
 
     // Request recording only. No scanner is invoked until a separately deployed
     // worker, durable queue and network-egress policy have been configured.
