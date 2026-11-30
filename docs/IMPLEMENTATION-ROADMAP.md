@@ -6,6 +6,7 @@
 - [x] Add authenticated assessment-request function with target and authorisation gates.
 - [x] Document scanner trust boundary and non-production status.
 - [ ] Create a dedicated PentraSec Supabase project (requires organisation and cost decision).
+- [ ] Generate and commit the Deno lockfile, then type-check the Edge Function.
 - [ ] Apply migration and run Supabase security advisors.
 
 ## Milestone 1 — account and workspace
