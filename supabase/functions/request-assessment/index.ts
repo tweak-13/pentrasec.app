@@ -17,7 +17,11 @@ Deno.serve(async (req: Request) => {
   if (!authorization?.startsWith("Bearer ")) return json({ error: "authentication_required" }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_ANON_KEY") ?? (() => {\n    const keys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");\n    if (!keys) return undefined;\n    try { return JSON.parse(keys).default as string | undefined; } catch { return undefined; }\n  })();
+  const key = Deno.env.get("SUPABASE_ANON_KEY") ?? (() => {
+    const keys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    if (!keys) return undefined;
+    try { return JSON.parse(keys).default as string | undefined; } catch { return undefined; }
+  })();
   if (!url || !key) return json({ error: "server_configuration_missing" }, 500);
 
   try {
