@@ -55,6 +55,6 @@ The current data.js sample records remain demonstration-only. Do not describe sa
 
 ## Current implementation boundary
 
-The initial migration creates workspace, membership, target, authorisation, assessment-request, scan-run, asset, endpoint and finding tables with RLS. The request-assessment Edge Function records a request only after authentication, verified target status and an unexpired authorisation record.
+The initial migration creates workspace, membership, target, authorisation, assessment-request, scan-run, asset, endpoint and finding tables with RLS. The request-assessment Edge Function records a request only after authentication, verified target status and an unexpired authorisation record. After applying the migration, explicitly expose only the required public tables through the Supabase Data API settings if the project uses the default restricted exposure model; SQL GRANTs and RLS remain required and are not interchangeable.
 
 It does not verify DNS/HTTP ownership yet, dispatch jobs, run tools, or ingest worker results. Those are later milestones and must not be represented as operational capabilities until deployed and tested.
