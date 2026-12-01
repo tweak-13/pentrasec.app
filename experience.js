@@ -33,6 +33,7 @@
       panel.setAttribute('data-ps-orbit-panel', String(i));
       panel.setAttribute('aria-roledescription', 'page section');
     });
+
   }
 
   function beginOrbit() {
@@ -108,11 +109,13 @@
     requestRender();
     history.replaceState(null, '', '#' + id);
   }
-  function onResize() { requestRender(); }
+  function onResize() {
+    requestRender();
+  }
   function requestRender() {
     if (!raf) raf = window.requestAnimationFrame(render);
   }
-  function render() {
+  function render(force) {
     raf = 0;
     var now = performance.now();
     var dt = lastTime ? Math.min(40, now - lastTime) : 16;
@@ -120,24 +123,24 @@
     var diff = target - position;
     position += diff * (reduce ? 1 : Math.min(.24, .012 + dt * .0009));
     if (Math.abs(diff) < .001) position = target;
-
-    // Exactly one panel is visible at a time. This prevents text from adjacent
-    // sections being composited over the active page on mobile browsers.
     var center = Math.round(position);
-    activeIndex = center;
+    if (center !== activeIndex) activeIndex = center;
+
     panels.forEach(function (panel, i) {
       var delta = i - position;
-      var isActive = i === center;
+      // Every section stays on the same central axis: progress is a straight
+      // camera push/pull, with no sideways orbit, yaw, or swipe-right motion.
       var z = -delta * depth;
       var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
+      var opacity = Math.max(0, 1 - Math.abs(delta) * .92);
       panel.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
-      panel.style.opacity = isActive ? '1' : '0';
-      panel.style.visibility = isActive ? 'visible' : 'hidden';
-      panel.style.pointerEvents = isActive ? 'auto' : 'none';
-      panel.style.zIndex = isActive ? '1000' : '0';
-      panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
-      panel.classList.toggle('ps-orbit-active', isActive);
-      if (isActive) {
+      panel.style.opacity = opacity.toFixed(3);
+      panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
+      panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
+      panel.style.zIndex = String(1000 - Math.round(Math.abs(delta) * 100));
+      panel.setAttribute('aria-hidden', Math.abs(delta) > .55 ? 'true' : 'false');
+      panel.classList.toggle('ps-orbit-active', Math.abs(delta) < .5);
+      if (Math.abs(delta) < .5) {
         panel.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-in'); });
       }
     });
