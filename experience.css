@@ -118,7 +118,7 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 /* OPAQUE ZOOM PANELS — prevent neighbouring sections showing through text. */
 .ps-orbit-mode main>section,
 .ps-orbit-mode footer.footer{
-  background-color:rgba(3,3,3,.97)!important;
+  background-color:#030303!important;
   background-image:none;
   isolation:isolate;
   backdrop-filter:blur(18px);
@@ -126,7 +126,7 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 }
 .ps-orbit-mode main>section.ps-orbit-active,
 .ps-orbit-mode footer.footer.ps-orbit-active{
-  background-color:rgba(3,3,3,.985)!important;
+  background-color:#030303!important;
 }
 .ps-orbit-mode main>section .container,
 .ps-orbit-mode footer.footer .container{
