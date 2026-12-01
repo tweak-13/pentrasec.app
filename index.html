@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="sections.css?v=3">
+  <link rel="stylesheet" href="experience.css?v=1">
 
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
@@ -38,6 +39,34 @@
   </script>
 </head>
 <body>
+  <div class="ps-world" id="psWorld" aria-hidden="true">
+    <div class="ps-world__grid"></div><div class="ps-world__halo"></div>
+    <div class="ps-world__mark">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="ps-mark-ring" cx="120" cy="120" r="112"/>
+        <circle class="ps-mark-ring" cx="120" cy="120" r="78"/>
+        <circle class="ps-mark-orbit" cx="120" cy="120" r="94"/>
+        <path class="ps-mark-cross" d="M120 0v42M120 198v42M0 120h42M198 120h42"/>
+        <circle class="ps-mark-core" cx="120" cy="120" r="8"/>
+      </svg>
+    </div>
+    <div class="ps-world__meta">PENTRASEC / IMMERSIVE SECURITY ENVIRONMENT</div>
+  </div>
+  <div class="ps-intro" id="psIntro" role="status" aria-label="Loading PentraSec">
+    <div class="ps-intro__grid"></div><div class="ps-intro__aura"></div>
+    <div class="ps-intro__emblem" aria-hidden="true">
+      <div class="ps-intro__orbit"></div><div class="ps-intro__orbit"></div><div class="ps-intro__orbit"></div>
+      <svg viewBox="0 0 240 240">
+        <circle class="ps-mark-ring" cx="120" cy="120" r="112"/>
+        <circle class="ps-mark-ring" cx="120" cy="120" r="78"/>
+        <path class="ps-mark-cross" d="M120 0v42M120 198v42M0 120h42M198 120h42"/>
+        <circle class="ps-mark-core" cx="120" cy="120" r="8"/>
+      </svg>
+    </div>
+    <div class="ps-intro__wordmark">Pentra<span>Sec</span></div>
+    <div class="ps-intro__caption">Establishing secure environment</div>
+  </div>
+
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
   <div class="cursor" id="cursor" aria-hidden="true"></div>
@@ -597,5 +626,6 @@
   <script src="form.js" defer></script>
   <script src="main.js" defer></script>
   <script src="transition.js?v=3" defer></script>
+  <script src="experience.js?v=1" defer></script>
 </body>
 </html>
