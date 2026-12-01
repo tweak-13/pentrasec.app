@@ -1,6 +1,5 @@
-/* PentraSec — flat-content spherical orbit navigation.
-   Wheel/touch input moves the camera around the site; the document itself never
-   scrolls vertically. Individual long panels remain internally scrollable. */
+/* PentraSec — axial pinch-zoom navigation.
+   Wheel/touch moves straight through a stack of flat 2D panels on the Z axis. */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -9,7 +8,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var panels = [];
   var position = 0, target = 0, raf = 0, touchY = null, lastTime = 0;
-  var radius = 900, activeIndex = 0;
+  var depth = 980, activeIndex = 0;
   var world = document.getElementById('psWorld');
 
   function dismissIntro() {
@@ -34,7 +33,7 @@
       panel.setAttribute('data-ps-orbit-panel', String(i));
       panel.setAttribute('aria-roledescription', 'page section');
     });
-    radius = Math.max(650, Math.min(1050, Math.min(window.innerWidth || 1000, window.innerHeight || 800) * 1.18));
+
   }
 
   function beginOrbit() {
@@ -111,7 +110,6 @@
     history.replaceState(null, '', '#' + id);
   }
   function onResize() {
-    radius = Math.max(650, Math.min(1050, Math.min(window.innerWidth || 1000, window.innerHeight || 800) * 1.18));
     requestRender();
   }
   function requestRender() {
@@ -130,12 +128,12 @@
 
     panels.forEach(function (panel, i) {
       var delta = i - position;
-      var angle = delta * 1.12; // orbital arc, radians
-      var x = Math.sin(angle) * radius;
-      var z = (Math.cos(angle) - 1) * radius;
-      var scale = Math.max(.68, 1 - Math.abs(delta) * .17);
+      // Every section stays on the same central axis: progress is a straight
+      // camera push/pull, with no sideways orbit, yaw, or swipe-right motion.
+      var z = -delta * depth;
+      var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
       var opacity = Math.max(0, 1 - Math.abs(delta) * .92);
-      panel.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + (angle * 180 / Math.PI).toFixed(2) + 'deg) scale(' + scale.toFixed(4) + ')';
+      panel.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
       panel.style.opacity = opacity.toFixed(3);
       panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
       panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
@@ -147,7 +145,7 @@
       }
     });
     doc.style.setProperty('--ps-orbit-progress', (panels.length > 1 ? position / (panels.length - 1) : 0).toFixed(4));
-    doc.style.setProperty('--ps-orbit-angle', (position * 64).toFixed(2) + 'deg');
+    doc.style.setProperty('--ps-orbit-angle', '0deg');
     if (world) world.style.opacity = '0';
     if (Math.abs(target - position) > .001) requestRender();
   }
