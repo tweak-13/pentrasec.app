@@ -25,24 +25,32 @@
     }, 920);
   }
 
-  function startPageTyping() {
-    if (doc.getAttribute('data-page-typing-started') === 'true') return;
-    doc.setAttribute('data-page-typing-started', 'true');
+  function startPanelTyping(panel) {
+    if (!panel || panel.getAttribute('data-typing-started') === 'true' || reduce) return;
+    panel.setAttribute('data-typing-started', 'true');
 
-    if (reduce) return;
+    var roots = [];
+    // Keep the persistent site header in the opening sequence, then type
+    // each newly approached section as its own complete page.
+    if (panel === panels[0]) {
+      var header = document.querySelector('header.nav');
+      if (header) roots.push(header);
+    }
+    roots.push(panel);
 
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (node) {
-        var value = node.nodeValue;
-        if (!value || !value.trim()) return NodeFilter.FILTER_REJECT;
-        var parent = node.parentElement;
-        if (!parent || parent.closest('script, style, noscript, svg, [aria-hidden="true"], .ps-intro, .manifesto__text')) return NodeFilter.FILTER_REJECT;
-        if (parent.closest('[hidden]')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
+    var nodes = [];
+    roots.forEach(function (root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          var parent = node.parentElement;
+          if (!parent || parent.closest('script, style, noscript, svg, [aria-hidden="true"], .ps-intro, [hidden], input, textarea, select')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var current;
+      while ((current = walker.nextNode())) nodes.push(current);
     });
-    var nodes = [], current;
-    while ((current = walker.nextNode())) nodes.push(current);
 
     var queue = nodes.map(function (node) {
       var original = node.nodeValue;
@@ -50,7 +58,7 @@
       holder.className = 'ps-typing-cursor';
       holder.setAttribute('aria-hidden', 'true');
       node.parentNode.replaceChild(holder, node);
-      return { node: holder, text: original, speed: 13 };
+      return { node: holder, text: original };
     });
 
     var index = 0;
@@ -60,11 +68,11 @@
       var charIndex = 0;
       function tick() {
         if (charIndex < item.text.length) {
-          item.node.insertBefore(document.createTextNode(item.text.charAt(charIndex++)), null);
-          window.setTimeout(tick, item.speed);
+          item.node.appendChild(document.createTextNode(item.text.charAt(charIndex++)));
+          window.setTimeout(tick, 12);
         } else {
           item.node.classList.remove('ps-typing-cursor');
-          window.setTimeout(typeNext, 38);
+          window.setTimeout(typeNext, 45);
         }
       }
       tick();
@@ -94,10 +102,6 @@
       if (initialPanel) position = target = Number(initialPanel.getAttribute('data-ps-orbit-panel'));
     }
     render(true);
-    // Begin the page-wide type sequence only after the opening panel has arrived.
-    window.setTimeout(function () {
-      if (activeIndex === 0 && panels[0] && panels[0].classList.contains('ps-orbit-active')) startPageTyping();
-    }, 520);
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -196,6 +200,7 @@
       panel.classList.toggle('ps-orbit-active', Math.abs(delta) < .5);
       if (Math.abs(delta) < .5) {
         panel.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-in'); });
+        startPanelTyping(panel);
       }
     });
     doc.style.setProperty('--ps-orbit-progress', (panels.length > 1 ? position / (panels.length - 1) : 0).toFixed(4));
