@@ -113,3 +113,23 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 .ps-orbit-mode main>section,.ps-orbit-mode footer.footer{transform-origin:50% 50%!important;transform-style:preserve-3d!important;backface-visibility:hidden!important}
 .ps-orbit-mode main>section:before,.ps-orbit-mode main>section:after{display:none!important}
 .ps-orbit-mode .ps-world,.ps-orbit-mode .ps-camera-hud{display:none!important}
+
+
+/* OPAQUE ZOOM PANELS — prevent neighbouring sections showing through text. */
+.ps-orbit-mode main>section,
+.ps-orbit-mode footer.footer{
+  background-color:rgba(3,3,3,.97)!important;
+  background-image:none;
+  isolation:isolate;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.ps-orbit-mode main>section.ps-orbit-active,
+.ps-orbit-mode footer.footer.ps-orbit-active{
+  background-color:rgba(3,3,3,.985)!important;
+}
+.ps-orbit-mode main>section .container,
+.ps-orbit-mode footer.footer .container{
+  position:relative;
+  z-index:1;
+}
