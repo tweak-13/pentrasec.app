@@ -32,3 +32,4 @@
 @keyframes ps-core-breathe{0%,100%{opacity:.5}50%{opacity:1}}
 @media(max-width:700px){.ps-cinema{opacity:.62}.ps-cinema__caption{font-size:8px}.ps-cinema__progress{width:54px}}
 @media(prefers-reduced-motion:reduce){.ps-cinema__camera,.ps-cinema__ring,.ps-cinema__core{animation:none!important}}
+\n/* Opening sequence: hero copy is revealed character by character. */\n.ps-experience .ps-typing-cursor:after{content:"";display:inline-block;width:2px;height:.82em;margin-left:3px;vertical-align:-.06em;background:#b51226;box-shadow:0 0 9px rgba(181,18,38,.75);animation:ps-type-caret .75s steps(1,end) infinite}\n@keyframes ps-type-caret{50%{opacity:0}}\n@media(prefers-reduced-motion:reduce){.ps-experience .ps-typing-cursor:after{display:none}}\n
