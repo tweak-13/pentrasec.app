@@ -180,11 +180,3 @@ html { scrollbar-color: #222 #000; scrollbar-width: thin; }
   .cursor { display: none !important; }
 }
 
-
-/* ---------- solid, fully legible typography ---------- */
-:where(h1,h2,h3,h4,p,a,button,label,li,span,strong,b,em,i,small,dt,dd,th,td,.label,.dim,.eyebrow,.badge,.tags,.counter,.form__status,.section-head__sub,.about__text,.module__link,.step__desc,.step__name,.step__num,.ps-cinema__caption,.ps-cinema__caption strong) {
-  opacity: 1 !important;
-}
-.manifesto__text .w { color: #b8b8b8 !important; }
-.ps-cinema__caption { color: #e34b5b !important; }
-.ps-cinema__caption strong { color: #f4e8e9 !important; }
