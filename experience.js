@@ -61,9 +61,11 @@
     var max = Math.max(document.documentElement.scrollHeight - vh, 1);
     var journey = Math.max(0, Math.min(1, y / max));
     if (world) {
-      world.style.setProperty('--ps-world-scale', (1 + journey * 2.35).toFixed(3));
-      world.style.setProperty('--ps-world-rotation', (journey * 310).toFixed(2) + 'deg');
-      world.style.setProperty('--ps-world-opacity', (0.105 - journey * 0.055).toFixed(3));
+      world.style.setProperty('--ps-world-scale', (1 + journey * 1.75).toFixed(3));
+      world.style.setProperty('--ps-world-rotation', (journey * 520).toFixed(2) + 'deg');
+      world.style.setProperty('--ps-world-opacity', (0.13 - journey * 0.045).toFixed(3));
+      world.style.setProperty('--ps-glitch-intensity', (0.35 + journey * 0.65).toFixed(3));
+      world.style.setProperty('--ps-glitch-shift', (Math.sin(y * .035) * (1 + journey * 5)).toFixed(2) + 'px');
     }
 
     var closest = 0, closestDistance = Infinity;
@@ -80,12 +82,13 @@
 
       // The page behaves like a camera travelling through a sequence of spatial panels.
       // A section approaches the lens, fills the frame, then recedes behind the camera.
-      var scale = .735 + focus * .365;
-      var depth = -285 + focus * 390;
-      var tilt = Math.max(-13, Math.min(13, signed * -12.5));
-      var yaw = ((i % 2 === 0) ? -1 : 1) * distance * 2.8;
+      var globalZoom = 1 + journey * .62;
+      var scale = globalZoom * (.91 + focus * .12);
+      var depth = -210 + focus * 255;
+      var tilt = Math.max(-8, Math.min(8, signed * -7.5));
+      var yaw = ((i % 2 === 0) ? -1 : 1) * distance * 1.9;
       var lift = signed * -18;
-      var blur = window.innerWidth < 700 ? 0 : distance * 1.05;
+      var blur = window.innerWidth < 700 ? 0 : distance * .55;
       var edge = .08 + focus * .72;
       var shadow = .08 + focus * .25;
       m.node.style.setProperty('--ps-section-tilt', tilt.toFixed(2) + 'deg');
@@ -102,7 +105,7 @@
 
     if (heroVisual) {
       var p = Math.max(0, Math.min(1, y / Math.max(vh * 1.05, 1)));
-      heroVisual.style.setProperty('--ps-hero-zoom', (1 + p * .34).toFixed(3));
+      heroVisual.style.setProperty('--ps-hero-zoom', (1 + p * .48 + journey * .22).toFixed(3));
       heroVisual.style.setProperty('--ps-hero-tilt', (p * -8).toFixed(2) + 'deg');
     }
     if (hud) {
