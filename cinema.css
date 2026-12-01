@@ -1,0 +1,34 @@
+
+/* Cinematic scroll-story layer */
+.ps-cinema{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;perspective:1100px;isolation:isolate;opacity:.9}
+.ps-cinema__camera{position:absolute;inset:-15%;transform-style:preserve-3d;transform:translate3d(0,calc(var(--ps-cam-y,0)*1px),calc(var(--ps-cam-z,0)*1px)) rotateX(var(--ps-cam-pitch,0deg)) rotateY(var(--ps-cam-yaw,0deg));will-change:transform}
+.ps-cinema__tunnel{position:absolute;inset:12%;transform-style:preserve-3d}
+.ps-cinema__ring{position:absolute;left:50%;top:50%;width:clamp(240px,52vw,760px);aspect-ratio:1;border:1px solid rgba(181,18,38,.38);border-radius:50%;transform:translate(-50%,-50%) rotateX(72deg) translateZ(var(--ring-z,0px)) scale(var(--ring-scale,1));box-shadow:0 0 28px rgba(181,18,38,.08),inset 0 0 32px rgba(181,18,38,.035);will-change:transform,opacity}
+.ps-cinema__ring:nth-child(2){width:clamp(190px,40vw,580px);border-style:dashed;border-color:rgba(181,18,38,.25);--ring-z:-180px;--ring-scale:.88}
+.ps-cinema__ring:nth-child(3){width:clamp(130px,28vw,410px);border-color:rgba(230,35,58,.3);--ring-z:180px;--ring-scale:1.12}
+.ps-cinema__core{position:absolute;left:50%;top:50%;width:clamp(90px,18vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(220,25,52,.25),rgba(181,18,38,.06) 38%,transparent 70%);transform:translate(-50%,-50%) translateZ(120px) scale(var(--ps-core-scale,1));filter:blur(2px);box-shadow:0 0 100px rgba(181,18,38,.18)}
+.ps-cinema__beam{position:absolute;left:50%;top:50%;width:1px;height:140vh;background:linear-gradient(transparent,rgba(181,18,38,.5),transparent);transform:translate(-50%,-50%) rotate(var(--beam-angle,0deg)) translateZ(40px);opacity:.45}
+.ps-cinema__beam:nth-child(2){--beam-angle:90deg}
+.ps-cinema__data{position:absolute;inset:0;transform-style:preserve-3d}
+.ps-cinema__fragment{position:absolute;width:clamp(70px,10vw,150px);height:1px;background:linear-gradient(90deg,transparent,rgba(181,18,38,.65),transparent);left:var(--x);top:var(--y);transform:translateZ(var(--z)) rotate(var(--r));opacity:var(--o,.4);box-shadow:0 0 12px rgba(181,18,38,.45)}
+.ps-cinema__scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.018) 6px,transparent 7px 11px);mix-blend-mode:screen;opacity:.45}
+.ps-cinema__caption{position:absolute;left:clamp(18px,5vw,72px);bottom:clamp(18px,5vh,48px);font:9px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(221,70,88,.58);text-shadow:0 0 14px rgba(181,18,38,.4);transition:opacity .25s}
+.ps-cinema__caption strong{display:block;margin-top:8px;color:rgba(244,232,233,.72);font:500 clamp(12px,1.2vw,16px) var(--font);letter-spacing:.12em}
+.ps-cinema__progress{position:absolute;right:clamp(18px,5vw,72px);bottom:clamp(22px,5vh,50px);width:clamp(70px,12vw,150px);height:1px;background:rgba(181,18,38,.2)}
+.ps-cinema__progress i{display:block;width:100%;height:100%;background:#b51226;transform:scaleX(var(--ps-film-progress,0));transform-origin:left;box-shadow:0 0 12px #b51226}
+.ps-experience main{z-index:2}
+.ps-experience main>section{transform-origin:50% 50%;transition:box-shadow .5s ease}
+.ps-experience main>section.ps-in-focus{box-shadow:0 60px 150px rgba(0,0,0,.5),0 0 60px rgba(181,18,38,.075)}
+.ps-experience .ps-world{z-index:0}
+.ps-experience .ps-cinema{z-index:1}
+.ps-experience .ps-cinema__camera{animation:ps-cinema-drift 18s ease-in-out infinite alternate}
+.ps-experience .ps-cinema__ring:first-child{animation:ps-ring-pulse 8s ease-in-out infinite alternate}
+.ps-experience .ps-cinema__ring:nth-child(2){animation:ps-ring-spin 36s linear infinite}
+.ps-experience .ps-cinema__ring:nth-child(3){animation:ps-ring-spin 28s linear infinite reverse}
+.ps-experience .ps-cinema__core{animation:ps-core-breathe 4.5s ease-in-out infinite}
+@keyframes ps-cinema-drift{from{filter:brightness(.8)}to{filter:brightness(1.25)}}
+@keyframes ps-ring-pulse{from{opacity:.28}to{opacity:.78}}
+@keyframes ps-ring-spin{to{rotate:360deg}}
+@keyframes ps-core-breathe{0%,100%{opacity:.5}50%{opacity:1}}
+@media(max-width:700px){.ps-cinema{opacity:.62}.ps-cinema__caption{font-size:8px}.ps-cinema__progress{width:54px}}
+@media(prefers-reduced-motion:reduce){.ps-cinema__camera,.ps-cinema__ring,.ps-cinema__core{animation:none!important}}
