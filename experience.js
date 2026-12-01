@@ -134,8 +134,8 @@
       var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
       var opacity = Math.max(0, 1 - Math.abs(delta) * .92);
       panel.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
-      panel.style.opacity = opacity.toFixed(3);
-      panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
+      panel.style.opacity = '1';
+      panel.style.visibility = Math.abs(delta) > .5 ? 'hidden' : 'visible';
       panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
       panel.style.zIndex = String(1000 - Math.round(Math.abs(delta) * 100));
       panel.setAttribute('aria-hidden', Math.abs(delta) > .55 ? 'true' : 'false');
