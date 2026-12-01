@@ -131,9 +131,12 @@
       // Every section stays on the same central axis: progress is a straight
       // camera push/pull, with no sideways orbit, yaw, or swipe-right motion.
       var z = -delta * depth;
+      // Keep the active panel centred; stagger neighbouring panels so the
+      // upcoming and previous sections occupy distinct visual lanes.
+      var x = delta > .001 ? Math.min(1, delta) * 8 : (delta < -.001 ? -Math.min(1, Math.abs(delta)) * 8 : 0);
       var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
       var opacity = Math.max(0, 1 - Math.abs(delta) * .92);
-      panel.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
+      panel.style.transform = 'translate3d(' + x.toFixed(1) + 'vw,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
       panel.style.opacity = opacity.toFixed(3);
       panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
       panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
