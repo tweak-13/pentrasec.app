@@ -37,13 +37,18 @@
   if (reduce) return;
   var sections = Array.prototype.slice.call(document.querySelectorAll('main>section'));
   var metrics = [];
+  var hud = document.createElement('div');
+  hud.className = 'ps-camera-hud';
+  hud.setAttribute('aria-hidden', 'true');
+  hud.innerHTML = '<i></i>';
+  document.body.appendChild(hud);
   var heroVisual = document.getElementById('heroVisual');
   var raf = 0, lastY = -1;
 
   function measure() {
-    metrics = sections.map(function (section) {
+    metrics = sections.map(function (section, index) {
       var r = section.getBoundingClientRect();
-      return { node: section, top: r.top + window.scrollY, height: Math.max(section.offsetHeight, 1) };
+      return { node: section, top: r.top + window.scrollY, height: Math.max(section.offsetHeight, 1), index: index };
     });
     update(true);
   }
@@ -56,35 +61,63 @@
     var max = Math.max(document.documentElement.scrollHeight - vh, 1);
     var journey = Math.max(0, Math.min(1, y / max));
     if (world) {
-      world.style.setProperty('--ps-world-scale', (1 + journey * 1.15).toFixed(3));
-      world.style.setProperty('--ps-world-rotation', (journey * 145).toFixed(2) + 'deg');
-      world.style.setProperty('--ps-world-opacity', (0.085 - journey * 0.045).toFixed(3));
+      world.style.setProperty('--ps-world-scale', (1 + journey * 2.35).toFixed(3));
+      world.style.setProperty('--ps-world-rotation', (journey * 310).toFixed(2) + 'deg');
+      world.style.setProperty('--ps-world-opacity', (0.105 - journey * 0.055).toFixed(3));
     }
-    metrics.forEach(function (m) {
-      var local = (y + vh * .52 - m.top) / m.height;
-      var distance = Math.min(1, Math.abs(local - .5) * 2);
-      var tilt = Math.max(-1.35, Math.min(1.35, (.5 - local) * 2.7));
-      var depth = (1 - distance) * 24;
-      var scale = .992 + (1 - distance) * .008;
-      var lift = (local - .5) * -5;
-      m.node.style.setProperty('--ps-section-tilt', tilt.toFixed(3) + 'deg');
-      m.node.style.setProperty('--ps-section-z', depth.toFixed(2) + 'px');
+
+    var closest = 0, closestDistance = Infinity;
+    metrics.forEach(function (m, i) {
+      var center = m.top + m.height * .5;
+      var delta = (center - (y + vh * .5)) / Math.max(vh * .92, 1);
+      var signed = Math.max(-1.35, Math.min(1.35, delta));
+      var distance = Math.min(1, Math.abs(signed));
+      var focus = 1 - distance;
+      if (Math.abs(delta) < closestDistance) {
+        closestDistance = Math.abs(delta);
+        closest = i;
+      }
+
+      // The page behaves like a camera travelling through a sequence of spatial panels.
+      // A section approaches the lens, fills the frame, then recedes behind the camera.
+      var scale = .735 + focus * .365;
+      var depth = -285 + focus * 390;
+      var tilt = Math.max(-13, Math.min(13, signed * -12.5));
+      var yaw = ((i % 2 === 0) ? -1 : 1) * distance * 2.8;
+      var lift = signed * -18;
+      var blur = window.innerWidth < 700 ? 0 : distance * 1.05;
+      var edge = .08 + focus * .72;
+      var shadow = .08 + focus * .25;
+      m.node.style.setProperty('--ps-section-tilt', tilt.toFixed(2) + 'deg');
+      m.node.style.setProperty('--ps-section-yaw', yaw.toFixed(2) + 'deg');
+      m.node.style.setProperty('--ps-section-z', depth.toFixed(1) + 'px');
       m.node.style.setProperty('--ps-section-scale', scale.toFixed(4));
-      m.node.style.setProperty('--ps-section-y', lift.toFixed(2) + 'px');
-      m.node.style.setProperty('--ps-edge-opacity', ((1 - distance) * .45).toFixed(3));
+      m.node.style.setProperty('--ps-section-y', lift.toFixed(1) + 'px');
+      m.node.style.setProperty('--ps-section-blur', blur.toFixed(2) + 'px');
+      m.node.style.setProperty('--ps-edge-opacity', edge.toFixed(3));
+      m.node.style.setProperty('--ps-section-shadow', shadow.toFixed(3));
+      m.node.style.setProperty('--ps-vignette', (focus * .12).toFixed(3));
+      m.node.classList.toggle('ps-in-focus', focus > .72);
     });
+
     if (heroVisual) {
-      var p = Math.max(0, Math.min(1, y / Math.max(vh * .95, 1)));
-      heroVisual.style.setProperty('--ps-hero-zoom', (1 + p * .22).toFixed(3));
-      heroVisual.style.setProperty('--ps-hero-tilt', (p * -5.5).toFixed(2) + 'deg');
+      var p = Math.max(0, Math.min(1, y / Math.max(vh * 1.05, 1)));
+      heroVisual.style.setProperty('--ps-hero-zoom', (1 + p * .34).toFixed(3));
+      heroVisual.style.setProperty('--ps-hero-tilt', (p * -8).toFixed(2) + 'deg');
+    }
+    if (hud) {
+      hud.style.setProperty('--ps-reticle-scale', (1 + journey * .28).toFixed(3));
+      hud.style.setProperty('--ps-reticle-rotation', (journey * 220).toFixed(2) + 'deg');
+      hud.style.setProperty('--ps-reticle-opacity', (metrics.length ? .22 : 0).toFixed(2));
+      hud.setAttribute('data-focus', String(closest + 1).padStart(2, '0'));
     }
   }
-
   function requestUpdate() {
     if (!raf) raf = window.requestAnimationFrame(function () { update(false); });
   }
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('orientationchange', measure, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   if ('ResizeObserver' in window) {
     var ro = new ResizeObserver(measure);
