@@ -92,8 +92,13 @@
     if (!id) return;
     var target = document.getElementById(id);
     if (!target) return;
-    e.preventDefault();
     var wasOpen = menu.classList.contains('is-open');
+    if (doc.classList.contains('ps-orbit-mode')) {
+      if (wasOpen) setMenu(false);
+      if (target.tabIndex < 0 && !/^(A|BUTTON|INPUT)$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
+      return; // experience.js performs the smooth axial pinch-zoom between panels.
+    }
+    e.preventDefault();
     if (wasOpen) { document.body.classList.remove('is-locked'); menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); }
     var go = function () {
       var y = target.getBoundingClientRect().top + window.scrollY - (id === 'overview' ? 0 : 0);
