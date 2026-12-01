@@ -42,6 +42,11 @@
     doc.classList.add('ps-experience', 'ps-orbit-mode');
     body.classList.add('ps-orbit-body');
     position = target = 0;
+    if (location.hash) {
+      var initialNode = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var initialPanel = initialNode && initialNode.closest('[data-ps-orbit-panel]');
+      if (initialPanel) position = target = Number(initialPanel.getAttribute('data-ps-orbit-panel'));
+    }
     render(true);
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -134,6 +139,7 @@
       panel.style.opacity = opacity.toFixed(3);
       panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
       panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
+      panel.style.zIndex = String(1000 - Math.round(Math.abs(delta) * 100));
       panel.setAttribute('aria-hidden', Math.abs(delta) > .55 ? 'true' : 'false');
       panel.classList.toggle('ps-orbit-active', Math.abs(delta) < .5);
       if (Math.abs(delta) < .5) {
