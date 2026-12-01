@@ -619,3 +619,12 @@
 @keyframes ps-progress{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 @media(max-width:600px){.ps-transition__core{width:min(76vw,340px)}.ps-cube i:nth-child(1){transform:translateZ(48px)}.ps-cube i:nth-child(2){transform:rotateY(180deg) translateZ(48px)}.ps-cube i:nth-child(3){transform:rotateY(90deg) translateZ(48px)}.ps-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(48px)}.ps-cube i:nth-child(5){transform:rotateX(90deg) translateZ(48px)}.ps-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(48px)}}
 @media(prefers-reduced-motion:reduce){.ps-transition{display:none!important}}
+
+
+/* 3D transition focal reticle */
+.ps-transition__crosshair{position:absolute;inset:9%;border:1px solid rgba(255,82,104,.18);border-radius:50%;transform:rotateX(68deg) rotateY(-24deg) scale(.65);opacity:0;box-shadow:0 0 55px rgba(181,18,38,.12),inset 0 0 45px rgba(181,18,38,.08)}
+.ps-transition.is-active .ps-transition__crosshair{opacity:1;animation:ps-reticle 1.25s cubic-bezier(.16,1,.3,1) both}
+@keyframes ps-reticle{0%{transform:rotateX(68deg) rotateY(-24deg) scale(.18);opacity:0}45%{opacity:.8}100%{transform:rotateX(68deg) rotateY(336deg) scale(1);opacity:.5}}
+.ps-transition__core{filter:drop-shadow(0 0 28px rgba(181,18,38,.2))}
+.ps-transition.is-active .ps-transition__readout{animation:ps-readout-in .55s .12s both}
+@keyframes ps-readout-in{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
