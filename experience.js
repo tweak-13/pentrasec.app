@@ -1,5 +1,4 @@
-/* PentraSec — axial pinch-zoom navigation.
-   Wheel/touch moves straight through a stack of flat 2D panels on the Z axis. */
+/* PentraSec — corridor journey navigation. Scroll advances through side-wall destinations. */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -10,6 +9,8 @@
   var position = 0, target = 0, raf = 0, touchY = null, lastTime = 0;
   var depth = 980, activeIndex = 0;
   var world = document.getElementById('psWorld');
+  var roadScene = null;
+  var wheelRemainder = 0;
 
   function dismissIntro() {
     if (!intro || intro.classList.contains('is-exiting')) return;
@@ -37,6 +38,11 @@
 
   function beginOrbit() {
     collectPanels();
+    roadScene = document.createElement('div');
+    roadScene.className = 'ps-road-scene';
+    roadScene.setAttribute('aria-hidden', 'true');
+    roadScene.innerHTML = '<div class="ps-road-wall ps-road-wall--left"></div><div class="ps-road-wall ps-road-wall--right"></div><div class="ps-road-floor"><i></i><i></i><i></i></div><div class="ps-road-horizon"></div>';
+    document.body.insertBefore(roadScene, document.body.firstChild);
     doc.classList.add('ps-experience', 'ps-orbit-mode');
     body.classList.add('ps-orbit-body');
     position = target = 0;
@@ -67,7 +73,10 @@
     var panel = e.target && e.target.closest ? e.target.closest('[data-ps-orbit-panel]') : null;
     if (panelCanScroll(panel, e.deltaY)) return;
     e.preventDefault();
-    target = clamp(target + e.deltaY / 760);
+    wheelRemainder += e.deltaY;
+    var wheelStep = wheelRemainder / 1900;
+    wheelRemainder = 0;
+    target = clamp(target + wheelStep);
     requestRender();
   }
   function onTouchStart(e) {
@@ -79,7 +88,7 @@
     var panel = e.target && e.target.closest ? e.target.closest('[data-ps-orbit-panel]') : null;
     if (panelCanScroll(panel, delta)) { touchY = y; return; }
     e.preventDefault();
-    target = clamp(target + delta / 560);
+    target = clamp(target + delta / 1450);
     touchY = y;
     requestRender();
   }
@@ -118,7 +127,7 @@
     var dt = lastTime ? Math.min(40, now - lastTime) : 16;
     lastTime = now;
     var diff = target - position;
-    position += diff * (reduce ? 1 : Math.min(.24, .012 + dt * .0009));
+    position += diff * (reduce ? 1 : Math.min(.105, .004 + dt * .00034));
     if (Math.abs(diff) < .001) position = target;
 
     // Exactly one panel is visible at a time. This prevents text from adjacent
@@ -129,8 +138,9 @@
       var delta = i - position;
       var isActive = i === center;
       var z = -delta * depth;
-      var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
-      panel.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
+      var scale = Math.max(.94, 1 - Math.abs(delta) * .055);
+      var side = (i % 2 === 0) ? 1 : -1;
+      panel.style.transform = 'translate3d(' + (isActive ? (side * 7) : 0) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + (isActive ? (side * -1.15) : 0) + 'deg) scale(' + scale.toFixed(4) + ')';
       panel.style.opacity = isActive ? '1' : '0';
       panel.style.visibility = isActive ? 'visible' : 'hidden';
       panel.style.pointerEvents = isActive ? 'auto' : 'none';
@@ -144,6 +154,7 @@
     doc.style.setProperty('--ps-orbit-progress', (panels.length > 1 ? position / (panels.length - 1) : 0).toFixed(4));
     doc.style.setProperty('--ps-orbit-angle', '0deg');
     if (world) world.style.opacity = '0';
+    if (roadScene) roadScene.style.setProperty('--road-progress', (panels.length > 1 ? position / (panels.length - 1) : 0).toFixed(4));
     if (Math.abs(target - position) > .001) requestRender();
   }
 
