@@ -61,3 +61,24 @@
 }
 
 @media(max-width:700px){.ps-experience main{perspective:1050px}.ps-experience main>section{filter:blur(0px);box-shadow:none}.ps-experience .ps-camera-hud{width:76vw}}
+
+/* PENTRASEC / DEEP-SPACE CAMERA REVISION */
+html.ps-experience,html.ps-experience body{overflow-x:hidden}
+.ps-experience .ps-world{z-index:0;background:radial-gradient(ellipse at 50% 42%,rgba(181,18,38,.095),transparent 52%),linear-gradient(135deg,#030303 0%,#080607 48%,#020202 100%)}
+.ps-experience .ps-world:before{content:"";position:absolute;inset:-15%;z-index:2;pointer-events:none;opacity:calc(.16 * var(--ps-glitch-intensity,1));background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.045) 4px,transparent 5px 8px),repeating-linear-gradient(90deg,transparent 0 97px,rgba(181,18,38,.10) 98px,transparent 99px 180px);mix-blend-mode:screen;animation:ps-signal-drift 13s linear infinite}
+.ps-experience .ps-world:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:calc(.16 * var(--ps-glitch-intensity,1));background:linear-gradient(transparent 0 47%,rgba(181,18,38,.16) 48%,transparent 49%),linear-gradient(90deg,transparent 0 14%,rgba(181,18,38,.12) 14.1%,transparent 14.3% 83%,rgba(255,255,255,.08) 83.1%,transparent 83.3%);background-size:100% 190px,100% 100%;animation:ps-glitch-flicker 6.5s steps(1,end) infinite}
+.ps-experience .ps-world__grid{opacity:.34;background-size:54px 54px;background-image:linear-gradient(rgba(181,18,38,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(181,18,38,.18) 1px,transparent 1px);filter:drop-shadow(0 0 5px rgba(181,18,38,.2))}
+.ps-experience .ps-world__halo{background:radial-gradient(circle,rgba(181,18,38,.16),rgba(181,18,38,.035) 32%,transparent 68%);filter:blur(3px)}
+.ps-experience .ps-world__mark{filter:drop-shadow(0 0 45px rgba(181,18,38,.26))}
+.ps-experience .ps-world__meta{z-index:4;text-shadow:0 0 12px rgba(181,18,38,.7)}
+.ps-experience main{perspective:1250px;perspective-origin:50% 46%;transform-style:preserve-3d}
+.ps-experience main>section{backface-visibility:visible;will-change:transform,filter;transition:box-shadow .4s ease;outline:1px solid rgba(181,18,38,.025)}
+.ps-experience main>section.ps-in-focus{box-shadow:0 55px 140px rgba(0,0,0,.48),0 0 48px rgba(181,18,38,.07)}
+.ps-experience .ps-camera-hud{width:min(58vw,700px);filter:drop-shadow(0 0 18px rgba(181,18,38,.18))}
+.ps-experience .ps-camera-hud:before{border-color:rgba(181,18,38,.3);border-width:1px;box-shadow:0 0 60px rgba(181,18,38,.11),inset 0 0 50px rgba(181,18,38,.035)}
+.ps-experience .ps-camera-hud:after{border-color:rgba(181,18,38,.22)}
+.ps-experience .hero__visual.reveal{filter:drop-shadow(0 28px 70px rgba(0,0,0,.55))}
+@keyframes ps-signal-drift{0%{transform:translate3d(0,0,0) skewY(0)}50%{transform:translate3d(-1.5%,1%,0) skewY(.25deg)}100%{transform:translate3d(1%, -1%,0) skewY(0)}}
+@keyframes ps-glitch-flicker{0%,91%,93%,100%{transform:translateX(0);opacity:.12}92%{transform:translateX(var(--ps-glitch-shift,3px));opacity:.34}94%{transform:translateX(calc(var(--ps-glitch-shift,3px)*-1));opacity:.24}95%{transform:translateX(0);opacity:.16}}
+@media(max-width:700px){.ps-experience main{perspective:950px}.ps-experience main>section{filter:none!important;box-shadow:none}.ps-experience .ps-camera-hud{width:88vw}.ps-experience .ps-world__grid{background-size:38px 38px}}
+@media(prefers-reduced-motion:reduce){.ps-experience .ps-world:before,.ps-experience .ps-world:after{animation:none!important}.ps-experience main>section{transform:none!important}}
