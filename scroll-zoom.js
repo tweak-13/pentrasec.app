@@ -1,8 +1,9 @@
-/* PentraSec — restrained scroll-zoom transitions.
-   Native page scrolling remains in control; sections gently approach the reader. */
+/* PentraSec — visible scroll-driven pinch zoom.
+   Native vertical scrolling stays in control; each section scales as it approaches
+   the viewport centre, then scales back as the reader moves past it. */
 (function(){
   'use strict';
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var media=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
   var sections=[];
   var queued=false;
   function collect(){
@@ -11,21 +12,22 @@
   }
   function update(){
     queued=false;
-    if(reduce){sections.forEach(function(s){s.style.transform='none';s.style.opacity='1';});return;}
+    if(media&&media.matches){
+      sections.forEach(function(s){s.style.transform='none';s.style.opacity='1';});
+      return;
+    }
     var vh=window.innerHeight||800;
-    var center=vh*.52;
+    var center=vh*.5;
     sections.forEach(function(section){
       var rect=section.getBoundingClientRect();
       var sectionCenter=rect.top+Math.min(rect.height,vh)*.5;
       var distance=Math.abs(sectionCenter-center);
-      var influence=Math.max(0,1-distance/(vh*.92));
-      var scale=.965+(influence*.035);
-      var opacity=.76+(influence*.24);
-      section.style.setProperty('--ps-scroll-scale',scale.toFixed(4));
-      section.style.setProperty('--ps-scroll-opacity',opacity.toFixed(3));
+      var influence=Math.max(0,1-distance/(vh*1.05));
+      /* A stronger 0.88 → 1.06 scale makes the zoom unmistakable. */
+      var scale=.88+(influence*.18);
       section.style.transform='scale('+scale.toFixed(4)+')';
-      section.style.opacity=opacity.toFixed(3);
       section.style.transformOrigin='50% 50%';
+      section.style.opacity=(.92+(influence*.08)).toFixed(3);
       section.style.willChange='transform, opacity';
     });
   }
@@ -35,6 +37,7 @@
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',schedule);
+  if(media&&media.addEventListener)media.addEventListener('change',schedule);
   if('ResizeObserver' in window){
     var observer=new ResizeObserver(schedule);
     document.querySelectorAll('main > section, footer.footer').forEach(function(el){observer.observe(el);});
