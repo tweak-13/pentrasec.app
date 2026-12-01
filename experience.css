@@ -82,3 +82,27 @@ html.ps-experience,html.ps-experience body{overflow-x:hidden}
 @keyframes ps-glitch-flicker{0%,91%,93%,100%{transform:translateX(0);opacity:.12}92%{transform:translateX(var(--ps-glitch-shift,3px));opacity:.34}94%{transform:translateX(calc(var(--ps-glitch-shift,3px)*-1));opacity:.24}95%{transform:translateX(0);opacity:.16}}
 @media(max-width:700px){.ps-experience main{perspective:950px}.ps-experience main>section{filter:none!important;box-shadow:none}.ps-experience .ps-camera-hud{width:88vw}.ps-experience .ps-world__grid{background-size:38px 38px}}
 @media(prefers-reduced-motion:reduce){.ps-experience .ps-world:before,.ps-experience .ps-world:after{animation:none!important}.ps-experience main>section{transform:none!important}}
+
+/* PentraSec — spherical orbit mode: flat 2D panels, camera-only navigation. */
+html.ps-orbit-mode,html.ps-orbit-mode body{height:100%;min-height:100%;overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto}
+html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!important}
+.ps-orbit-mode .ps-world{opacity:0!important;visibility:hidden!important}
+.ps-orbit-mode header,.ps-orbit-mode .nav,.ps-orbit-mode .site-header{position:fixed!important;top:0;left:0;right:0;z-index:10020}
+.ps-orbit-mode main{position:fixed!important;inset:0;width:100%;height:100%;min-height:100%;overflow:hidden;perspective:1450px;perspective-origin:50% 48%;transform-style:preserve-3d;z-index:2}
+.ps-orbit-mode main>section,.ps-orbit-mode footer.footer{position:absolute!important;inset:0;width:100%;height:100%;max-height:100%;min-height:0;margin:0!important;padding:calc(var(--nav-h,56px) + 44px) 0 30px!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform,opacity;transition:none!important;filter:none!important;box-shadow:none!important;outline:0!important}
+.ps-orbit-mode main>section:before,.ps-orbit-mode main>section:after{display:none!important}
+.ps-orbit-mode main>section .container,.ps-orbit-mode footer.footer .container{position:relative}
+.ps-orbit-mode main>section:not(.ps-orbit-active),.ps-orbit-mode footer.footer:not(.ps-orbit-active){user-select:none}
+.ps-orbit-mode main>section.ps-orbit-active,.ps-orbit-mode footer.footer.ps-orbit-active{z-index:5}
+.ps-orbit-mode .ps-camera-hud{display:none!important}
+.ps-orbit-mode .hero__visual{transform:none!important;filter:none!important}
+.ps-orbit-mode .reveal{opacity:1!important;transform:none!important;filter:none!important}
+.ps-orbit-mode footer.footer{background:#030303}
+.ps-orbit-mode .ps-world:before,.ps-orbit-mode .ps-world:after{display:none!important}
+@media(max-width:700px){
+ .ps-orbit-mode main{perspective:1050px}
+ .ps-orbit-mode main>section,.ps-orbit-mode footer.footer{padding-top:calc(var(--nav-h,56px) + 28px)!important;padding-bottom:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .ps-orbit-mode main>section,.ps-orbit-mode footer.footer{transition:none!important}
+}
