@@ -25,6 +25,77 @@
     }, 920);
   }
 
+  function startHeroTyping() {
+    var hero = document.getElementById('overview');
+    if (!hero || hero.getAttribute('data-typing-started') === 'true') return;
+    hero.setAttribute('data-typing-started', 'true');
+
+    var queue = [];
+    function prepare(node, speed, gap, keepChildren) {
+      if (!node) return;
+      var value = keepChildren
+        ? Array.prototype.map.call(node.childNodes, function (n) { return n.nodeType === 3 ? n.textContent : ''; }).join('').trim()
+        : node.textContent.trim();
+      if (!value) return;
+      node.setAttribute('aria-label', value);
+      var cursor = document.createElement('span');
+      cursor.className = 'ps-typing-cursor';
+      cursor.textContent = '';
+      if (keepChildren) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) node.removeChild(n);
+        });
+        node.appendChild(cursor);
+      } else {
+        node.textContent = '';
+        node.appendChild(cursor);
+      }
+      queue.push({ node: cursor, text: value, speed: speed, gap: gap });
+    }
+
+    var eyebrow = hero.querySelector('.eyebrow');
+    if (eyebrow) {
+      var pulse = eyebrow.querySelector('.pulse');
+      var label = eyebrow.textContent.trim();
+      eyebrow.setAttribute('aria-label', label);
+      var typed = document.createElement('span');
+      typed.className = 'ps-typing-cursor';
+      if (pulse) eyebrow.insertBefore(typed, pulse.nextSibling);
+      else eyebrow.appendChild(typed);
+      queue.push({ node: typed, text: label, speed: 24, gap: 140 });
+    }
+
+    hero.querySelectorAll('.display .line__in').forEach(function (node) { prepare(node, 34, 180, false); });
+    prepare(hero.querySelector('.lede'), 8, 160, false);
+    hero.querySelectorAll('.cta-row .btn span').forEach(function (node) { prepare(node, 15, 80, false); });
+
+    if (reduce) {
+      queue.forEach(function (item) {
+        item.node.textContent = item.text;
+        item.node.classList.remove('ps-typing-cursor');
+      });
+      return;
+    }
+
+    var itemIndex = 0;
+    function typeNext() {
+      if (itemIndex >= queue.length) return;
+      var item = queue[itemIndex++];
+      var charIndex = 0;
+      function tick() {
+        if (charIndex < item.text.length) {
+          item.node.insertBefore(document.createTextNode(item.text.charAt(charIndex++)), item.node.querySelector('.ps-typing-cursor') || null);
+          window.setTimeout(tick, item.speed);
+        } else {
+          item.node.classList.remove('ps-typing-cursor');
+          window.setTimeout(typeNext, item.gap);
+        }
+      }
+      tick();
+    }
+    typeNext();
+  }
+
   function collectPanels() {
     panels = Array.prototype.slice.call(document.querySelectorAll('main > section'));
     var footer = document.querySelector('footer.footer');
