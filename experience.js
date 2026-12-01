@@ -25,70 +25,46 @@
     }, 920);
   }
 
-  function startHeroTyping() {
-    var hero = document.getElementById('overview');
-    if (!hero || hero.getAttribute('data-typing-started') === 'true') return;
-    hero.setAttribute('data-typing-started', 'true');
+  function startPageTyping() {
+    if (doc.getAttribute('data-page-typing-started') === 'true') return;
+    doc.setAttribute('data-page-typing-started', 'true');
 
-    var queue = [];
-    function prepare(node, speed, gap, keepChildren) {
-      if (!node) return;
-      var value = keepChildren
-        ? Array.prototype.map.call(node.childNodes, function (n) { return n.nodeType === 3 ? n.textContent : ''; }).join('').trim()
-        : node.textContent.trim();
-      if (!value) return;
-      node.setAttribute('aria-label', value);
-      var cursor = document.createElement('span');
-      cursor.className = 'ps-typing-cursor';
-      cursor.textContent = '';
-      if (keepChildren) {
-        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-          if (n.nodeType === 3) node.removeChild(n);
-        });
-        node.appendChild(cursor);
-      } else {
-        node.textContent = '';
-        node.appendChild(cursor);
+    if (reduce) return;
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var value = node.nodeValue;
+        if (!value || !value.trim()) return NodeFilter.FILTER_REJECT;
+        var parent = node.parentElement;
+        if (!parent || parent.closest('script, style, noscript, svg, [aria-hidden="true"], .ps-intro, .manifesto__text')) return NodeFilter.FILTER_REJECT;
+        if (parent.closest('[hidden]')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
       }
-      queue.push({ node: cursor, text: value, speed: speed, gap: gap });
-    }
+    });
+    var nodes = [], current;
+    while ((current = walker.nextNode())) nodes.push(current);
 
-    var eyebrow = hero.querySelector('.eyebrow');
-    if (eyebrow) {
-      var pulse = eyebrow.querySelector('.pulse');
-      var label = eyebrow.textContent.trim();
-      eyebrow.setAttribute('aria-label', label);
-      var typed = document.createElement('span');
-      typed.className = 'ps-typing-cursor';
-      if (pulse) eyebrow.insertBefore(typed, pulse.nextSibling);
-      else eyebrow.appendChild(typed);
-      queue.push({ node: typed, text: label, speed: 24, gap: 140 });
-    }
+    var queue = nodes.map(function (node) {
+      var original = node.nodeValue;
+      var holder = document.createElement('span');
+      holder.className = 'ps-typing-cursor';
+      holder.setAttribute('aria-hidden', 'true');
+      node.parentNode.replaceChild(holder, node);
+      return { node: holder, text: original, speed: 13 };
+    });
 
-    hero.querySelectorAll('.display .line__in').forEach(function (node) { prepare(node, 34, 180, false); });
-    prepare(hero.querySelector('.lede'), 8, 160, false);
-    hero.querySelectorAll('.cta-row .btn span').forEach(function (node) { prepare(node, 15, 80, false); });
-
-    if (reduce) {
-      queue.forEach(function (item) {
-        item.node.textContent = item.text;
-        item.node.classList.remove('ps-typing-cursor');
-      });
-      return;
-    }
-
-    var itemIndex = 0;
+    var index = 0;
     function typeNext() {
-      if (itemIndex >= queue.length) return;
-      var item = queue[itemIndex++];
+      if (index >= queue.length) return;
+      var item = queue[index++];
       var charIndex = 0;
       function tick() {
         if (charIndex < item.text.length) {
-          item.node.insertBefore(document.createTextNode(item.text.charAt(charIndex++)), item.node.querySelector('.ps-typing-cursor') || null);
+          item.node.insertBefore(document.createTextNode(item.text.charAt(charIndex++)), null);
           window.setTimeout(tick, item.speed);
         } else {
           item.node.classList.remove('ps-typing-cursor');
-          window.setTimeout(typeNext, item.gap);
+          window.setTimeout(typeNext, 38);
         }
       }
       tick();
@@ -118,6 +94,10 @@
       if (initialPanel) position = target = Number(initialPanel.getAttribute('data-ps-orbit-panel'));
     }
     render(true);
+    // Begin the page-wide type sequence only after the opening panel has arrived.
+    window.setTimeout(function () {
+      if (activeIndex === 0 && panels[0] && panels[0].classList.contains('ps-orbit-active')) startPageTyping();
+    }, 520);
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
