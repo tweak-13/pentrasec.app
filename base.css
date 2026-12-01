@@ -10,8 +10,8 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-2: rgba(255, 255, 255, 0.14);
   --tx: #f5f5f5;
-  --tx2: #777777;
-  --tx2b: #8e8e8e;           /* long-form secondary copy, slightly lifted for legibility */
+  --tx2: #b8b8b8;
+  --tx2b: #d0d0d0;           /* fully legible secondary copy */
   --acc: #B51226;
   --acc-dim: rgba(181, 18, 38, 0.14);
   --acc-line: rgba(181, 18, 38, 0.42);
@@ -113,7 +113,7 @@ html { scrollbar-color: #222 #000; scrollbar-width: thin; }
   font-weight: 500;
   max-width: 18ch;
 }
-.dim { color: var(--tx2); }
+.dim { color: var(--tx2); opacity: 1; }
 
 .label {
   font-family: var(--mono);
@@ -123,7 +123,7 @@ html { scrollbar-color: #222 #000; scrollbar-width: thin; }
   text-transform: uppercase;
   color: var(--tx2);
 }
-.label b { color: #3a3a3a; font-weight: 400; margin-inline: .35em; }
+.label b { color: #a0a0a0; font-weight: 400; margin-inline: .35em; }
 .idx { color: var(--acc); margin-right: .8em; }
 
 .section-head { display: grid; gap: 22px; margin-bottom: clamp(48px, 7vw, 88px); }
@@ -179,3 +179,12 @@ html { scrollbar-color: #222 #000; scrollbar-width: thin; }
   .js .reveal { opacity: 1; transform: none; }
   .cursor { display: none !important; }
 }
+
+
+/* ---------- solid, fully legible typography ---------- */
+:where(h1,h2,h3,h4,p,a,button,label,li,span,strong,b,em,i,small,dt,dd,th,td,.label,.dim,.eyebrow,.badge,.tags,.counter,.form__status,.section-head__sub,.about__text,.module__link,.step__desc,.step__name,.step__num,.ps-cinema__caption,.ps-cinema__caption strong) {
+  opacity: 1 !important;
+}
+.manifesto__text .w { color: #b8b8b8 !important; }
+.ps-cinema__caption { color: #e34b5b !important; }
+.ps-cinema__caption strong { color: #f4e8e9 !important; }
