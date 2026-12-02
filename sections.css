@@ -165,8 +165,9 @@
 }
 .step.is-active .step__node { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px var(--acc-dim); }
 .step.is-done .step__node { border-color: var(--acc); }
-.step__num { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--tx2); }
-.step.is-active .step__num { color: var(--acc); }
+.step__num { display: none; }
+.step__name::before { content: "•"; display: inline-block; margin-right: 12px; color: var(--acc); font-size: .72em; vertical-align: .12em; }
+.step.is-active .step__name::before { text-shadow: 0 0 14px var(--acc); }
 .step__name { font-size: clamp(1.9rem, 3.4vw, 2.7rem); letter-spacing: -0.04em; font-weight: 500; line-height: 1.05; }
 .step__desc { color: var(--tx2b); font-size: 15px; max-width: 32ch; }
 
