@@ -5,7 +5,7 @@
 'use strict';
 var main=document.getElementById('appMain'),app=document.getElementById('app'),viewLabel=document.getElementById('appView');
 if(!main||!app)return;
-var state={view:'overview',mode:'passive',profile:'web',target:'',authorised:false};
+var state={view:'overview',mode:'passive',profile:'web',target:'',authorised:false,result:null};
 var passiveTools=[
  ['Subfinder','Discover publicly indexed subdomains from passive intelligence sources.','Passive discovery'],
  ['Certificate transparency','Review publicly logged TLS certificates and related hostnames.','Public records'],
@@ -25,6 +25,40 @@ var infraTools=[
 function el(tag,attrs,kids){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==='text')n.textContent=attrs[k];else if(k==='class')n.className=attrs[k];else n.setAttribute(k,attrs[k]);});(kids||[]).forEach(function(c){if(c)n.appendChild(typeof c==='string'?document.createTextNode(c):c);});return n;}
 function toolCard(x){return el('article',{class:'engine-card'},[el('div',{class:'engine-card__top'},[el('span',{class:'engine-card__name',text:x[0]}),el('span',{class:'engine-card__type',text:x[2]})]),el('p',{class:'engine-card__desc',text:x[1]})]);}
 function status(message,kind){var n=document.getElementById('assessmentStatus');if(n){n.className='assessment-status'+(kind?' assessment-status--'+kind:'');n.textContent=message;}}
+function resultsPanel(data){
+var src=data.sources||{},dns=src.dns||[],ct=src.certificate_transparency||{},rdap=src.rdap||{},rd=rdap.data||{};
+var panel=el('section',{class:'assessment-note assessment-results-panel'},[
+el('span',{class:'label',text:'LIVE PUBLIC RECONNAISSANCE'}),el('h3',{text:'Results for '+data.target}),
+el('p',{text:'Completed '+new Date(data.generated_at).toLocaleString()}),el('strong',{text:'DNS records'})]);
+var dnsLines=[];
+dns.forEach(function(group){(group.records||[]).forEach(function(record){dnsLines.push(record.type+'  '+record.name+'  '+record.value);});if(group.error)dnsLines.push(group.type+' lookup unavailable');});
+panel.appendChild(el('pre',{class:'assessment-results__data',text:dnsLines.length?dnsLines.join('\n'):'No DNS answers were returned.'}));
+panel.appendChild(el('strong',{text:'Certificate transparency hostnames ('+(ct.subdomains||[]).length+')'}));
+panel.appendChild(el('pre',{class:'assessment-results__data',text:(ct.subdomains||[]).join('\n')||'No matching certificate names were returned.'}));
+panel.appendChild(el('strong',{text:'RDAP registration data'}));
+var rdLines=[];
+if(rd.ldhName)rdLines.push('Domain: '+rd.ldhName);if(rd.handle)rdLines.push('Registry handle: '+rd.handle);
+(rd.status||[]).forEach(function(x){rdLines.push('Status: '+x);});
+(rd.nameservers||[]).forEach(function(x){rdLines.push('Nameserver: '+x);});
+(rd.events||[]).forEach(function(x){rdLines.push((x.eventAction||'Event')+': '+(x.eventDate||''));});
+panel.appendChild(el('pre',{class:'assessment-results__data',text:rdLines.join('\n')||'RDAP data is unavailable for this domain.'}));
+panel.appendChild(el('p',{class:'view-note',text:'Passive public sources only. These observations do not establish that a host is live or vulnerable.'}));
+return panel;
+}
+async function runPublicRecon(domain,form){
+status('Connecting to PentraSec public reconnaissance service…','warning');
+var existing=form.parentElement.querySelector('.assessment-results-panel');if(existing)existing.remove();
+try{
+var response=await fetch('https://ojvnndxkqywwwzirsqfi.supabase.co/functions/v1/public-recon',{
+method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_MGYpaRhbSAdGKpubHtvn3g_RRGm-7Ot'},
+body:JSON.stringify({target:domain})});
+var data=await response.json();
+if(!response.ok||!data.ok)throw new Error(data.message||data.error||'The reconnaissance service returned an error.');
+state.result=data;form.parentElement.appendChild(resultsPanel(data));
+status('Public reconnaissance completed. Live results have been returned from DNS, certificate-transparency and RDAP sources.','success');
+}catch(error){status(error.message||'Could not reach the reconnaissance service. Please retry.','error');}
+}
+
 function parseTarget(raw){var v=raw.trim();if(!v)return null;if(/^https?:\/\//i.test(v)){try{var u=new URL(v);if(!u.hostname||u.username||u.password)return null;return{value:u.origin,kind:'domain'};}catch(e){return null;}}
 if(/^[a-z0-9.-]+$/i.test(v)&&v.indexOf('.')>0&&!v.includes('..'))return{value:v.toLowerCase(),kind:'domain'};
 if(/^(?:\d{1,3}\.){3}\d{1,3}$/.test(v)){var o=v.split('.').map(Number);if(o.every(function(x){return x>=0&&x<=255;}))return{value:v,kind:'ip'};}
@@ -45,15 +79,15 @@ el('button',{class:'btn btn--primary assessment-submit',type:'submit',text:state
 el('p',{id:'assessmentStatus',class:'assessment-status',role:'status','aria-live':'polite',text:state.mode==='passive'?'Public passive discovery selected. No account is required.':'Active testing requires verified scope, explicit authorisation and an available scanner service.'})]);
 form.addEventListener('submit',function(e){e.preventDefault();var parsed=parseTarget(target.value);if(!parsed){status('Enter a valid domain, URL or IP address.','error');target.focus();return;}
 if(state.mode==='active'&&!state.authorised){status('Confirm that you own the target or have explicit written permission for active testing.','error');consentInput.focus();return;}
-if(state.mode==='passive'){status('Target format accepted: '+parsed.value+'. Public reconnaissance is selected, but its backend service is not connected yet. No scan has been started.','warning');return;}
+if(state.mode==='passive'){if(parsed.kind!=='domain'){status('Public passive reconnaissance currently accepts domain names, not IP addresses. Enter a domain such as example.com.','error');return;}runPublicRecon(parsed.value,form);return;}
 status('Target format accepted: '+parsed.value+'. Active assessment is not available until the target is verified, the testing scope is authorised and scanner workers are deployed. No scan has been started.','warning');});
 var tools=state.mode==='passive'?passiveTools:(state.profile==='infrastructure'?infraTools:activeTools);
 var engines=el('section',{class:'assessment-engines'},[el('div',{class:'assessment-section-head'},[el('div',{},[el('span',{class:'label',text:'TESTING TECHNOLOGIES'}),el('h3',{text:state.mode==='passive'?'Public intelligence sources':(state.profile==='infrastructure'?'Infrastructure assessment':'Web application assessment')}),el('p',{text:state.mode==='passive'?'Passive sources and low-impact public metadata used to build an initial picture of a domain.': 'Subfinder, httpx, Katana and Nuclei are planned for scoped, permission-based testing.'})]),el('span',{class:'engine-count',text:tools.length+' engines'})]),el('div',{class:'engine-grid'},tools.map(toolCard))]);
-var note=el('div',{class:'assessment-note'},[el('strong',{text:'Execution status'}),el('p',{text:state.mode==='passive?'Public access is designed to require no account. The reconnaissance service is not connected yet, so this interface does not claim to run scans.':'Active scanner workers and the job queue are not deployed. Active testing remains limited to verified, explicitly authorised targets.'})]);
+var note=el('div',{class:'assessment-note'},[el('strong',{text:'Execution status'}),el('p',{text:state.mode==='passive'?'Public DNS, certificate-transparency and RDAP lookups are connected. Results are returned live by the PentraSec backend.':'Active scanner workers and the job queue are not deployed. Active testing remains limited to verified, explicitly authorised targets.'})]);
 return el('div',{class:'app__main-inner assessment-layout'},[form,engines,note]);
 }
 function toolsView(){return el('div',{class:'app__main-inner assessment-layout'},[el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:'ENGINE CATALOGUE'}),el('h3',{text:'The testing toolchain.'}),el('p',{text:'PentraSec is being organised around passive discovery first, followed by permission-scoped active assessment.'})]),el('div',{class:'engine-grid'},passiveTools.concat(activeTools,infraTools).map(toolCard)),el('div',{class:'assessment-note'},[el('strong',{text:'Execution model'}),el('p',{text:'Passive public intelligence is intended to be open to visitors. Active crawling and vulnerability checks require explicit permission, scope enforcement, rate limits and deployed scanner workers.'})])]);}
-function resultsView(){return el('div',{class:'app__main-inner assessment-empty'},[el('span',{class:'label',text:'ASSESSMENT RESULTS'}),el('h3',{text:'No assessment results yet.'}),el('p',{text:'Results will appear here after the corresponding reconnaissance or assessment service is connected and has returned real output.'})]);}
+function resultsView(){return state.result?el('div',{class:'app__main-inner assessment-layout'},[resultsPanel(state.result)]):el('div',{class:'app__main-inner assessment-empty'},[el('span',{class:'label',text:'ASSESSMENT RESULTS'}),el('h3',{text:'No assessment results yet.'}),el('p',{text:'Run public passive reconnaissance to populate live results here. Active scanner workers are not deployed yet.'})]);}
 var views={overview:overview,tools:toolsView,results:resultsView};
 function render(){var names={overview:'New assessment',tools:'Testing engines',results:'Results'};viewLabel.textContent=names[state.view];Array.prototype.forEach.call(app.querySelectorAll('.side-btn'),function(b){var on=b.getAttribute('data-view')===state.view;b.classList.toggle('is-active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});main.textContent='';main.appendChild(views[state.view]());}
 Array.prototype.forEach.call(app.querySelectorAll('.side-btn'),function(b){b.addEventListener('click',function(){state.view=b.getAttribute('data-view');render();});});render();
