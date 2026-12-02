@@ -7,7 +7,6 @@ var main=document.getElementById('appMain'),app=document.getElementById('app'),v
 if(!main||!app)return;
 var state={view:'overview',mode:'passive',profile:'web',target:'',authorised:false,result:null};
 var passiveTools=[
- ['Subfinder','Discover publicly indexed subdomains from passive intelligence sources.','Passive discovery'],
  ['Certificate transparency','Review publicly logged TLS certificates and related hostnames.','Public records'],
  ['DNS records','Resolve public DNS records for the submitted domain.','DNS intelligence'],
  ['RDAP / WHOIS','Review publicly available domain registration and registrar metadata.','Registry intelligence']
