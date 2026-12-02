@@ -1,0 +1,9 @@
+{
+  "name": "pentrasec-scanner-worker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Isolated, scope-enforcing PentraSec scanner worker",
+  "type": "module",
+  "engines": { "node": ">=22 <23" },
+  "scripts": { "start": "node worker.mjs" }
+}
