@@ -105,7 +105,7 @@
       gap.setAttribute('data-ps-generated-gap', 'true');
       gap.setAttribute('aria-label', 'Blank transition page');
       gap.setAttribute('aria-hidden', 'true');
-      main.insertBefore(gap, next);
+      next.parentNode.insertBefore(gap, next);
       pages.splice(i, 0, gap);
       i++;
     }
