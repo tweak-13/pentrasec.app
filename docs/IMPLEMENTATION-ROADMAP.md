@@ -23,24 +23,24 @@
 - Block requests until target and authorisation are both valid.
 
 ## Milestone 3 — scan control plane
-- Deploy durable queue and worker API outside Supabase Edge Functions.
+- [x] Add isolated scanner-worker source, polling queue consumer and bounded result persistence.\n- [ ] Publish and deploy the container to a private Linux worker host; configure service-role secret and host-level egress firewall.\n- [ ] Add durable queue/claim semantics, heartbeat, cancellation and audit events before production.
 - Revalidate authorisation and resolved IP scope at dispatch and before each connection.
 - Add cancellation, timeouts, retries, quotas and audit events.
 - Use isolated ephemeral workers and enforce network egress controls.
 
 ## Milestone 4 — web discovery
-- Pin subfinder/httpx/Katana versions.
+- [x] Pin Subfinder 2.17.0, httpx 1.13.0 and Katana 1.9.0 in the worker image.
 - Conservative discovery profiles and allowlisted redirect handling.
 - Normalize hosts, technologies, URLs and API routes into assets/endpoints.
 - Deduplicate observations across scans.
 
 ## Milestone 5 — infrastructure discovery
-- Approved Nmap profiles for authorised IP/CIDR scope.
+- [x] Add conservative Nmap TCP-connect profile for explicitly authorised public IPv4 CIDRs (/24 or narrower).
 - Service inventory and safe service fingerprinting.
 - Explicit port and rate limits; no aggressive or destructive scripts by default.
 
 ## Milestone 6 — vulnerability intelligence
-- Pin Nuclei binary and curated templates.
+- [x] Pin Nuclei 3.11.1 and use a restricted initial template-tag profile.
 - Template allowlist, severity gates, request budgets and per-target rate limits.
 - Finding fingerprinting, evidence redaction and human validation.
 - Never mark scanner output validated solely because a tool reported it.
@@ -51,6 +51,6 @@
 - Exportable reports with scope, timestamps, methodology, limitations and evidence.
 - Realtime dashboard updates and retention policies.
 
-## Release gate
+## Current worker release status\n\nThe Docker worker source and GHCR build workflow are committed. This is not a live scanner deployment: the container must still be built successfully, published, installed on a private host, supplied with a secret service-role key, and protected by host-level egress policy. Do not enable active scans before those steps and a controlled test.\n\n## Release gate
 
 No customer-facing live scan launch until target verification, explicit permission, scope enforcement, SSRF/DNS-rebinding protection, isolated workers, cancellation, audit logging, rate limits, retention and independent security testing are complete.
