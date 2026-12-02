@@ -586,7 +586,7 @@
 
 
 /* ---------- live assessment workspace ---------- */
-.assessment-layout{display:grid;gap:22px}.assessment-form,.assessment-engines,.assessment-note,.assessment-empty{min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.018);padding:clamp(18px,3vw,28px)}
+.assessment-layout{display:grid;gap:22px}.assessment-form{margin-top:clamp(20px,2.8vw,32px)}.assessment-form,.assessment-engines,.assessment-note,.assessment-empty{min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.018);padding:clamp(18px,3vw,28px)}
 .assessment-form__heading{display:grid;gap:9px;margin-bottom:22px}.assessment-form__heading h3,.assessment-section-head h3,.assessment-empty h3{font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:400;letter-spacing:-.035em}.assessment-form__heading p,.assessment-section-head p,.assessment-empty p{color:var(--tx2b);line-height:1.65;max-width:66ch}
 .assessment-fields{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,.8fr);gap:14px}.assessment-field{display:grid;gap:9px;min-width:0}.assessment-field label{color:var(--tx2b);font-size:.78rem}
 .assessment-field input,.assessment-field select{width:100%;min-width:0;min-height:52px;border:1px solid var(--line);border-radius:2px;padding:0 14px;color:var(--tx);background:#090909;font:inherit}.assessment-field input:focus,.assessment-field select:focus{outline:1px solid var(--acc);outline-offset:2px}.assessment-field input::placeholder{color:var(--tx3)}
