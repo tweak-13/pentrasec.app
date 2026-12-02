@@ -38,7 +38,7 @@ var consent=el('label',{class:'scope-consent',for:'scopeConsent'},[consentInput,
 var fields=[el('div',{class:'assessment-field assessment-field--target'},[el('label',{for:'assessmentTarget',text:'Website, domain or IP address'}),target,el('p',{id:'targetHelp',class:'view-note',text:'Examples: example.com · https://example.com · 203.0.113.10'})]),el('div',{class:'assessment-field'},[el('label',{for:'assessmentMode',text:'Discovery mode'}),mode])];
 if(state.mode==='active')fields.push(el('div',{class:'assessment-field'},[el('label',{for:'assessmentProfile',text:'Assessment profile'}),profile]));
 var form=el('form',{class:'assessment-form',novalidate:'novalidate'},[
-el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:state.mode==='passive'?'PUBLIC RECONNAISSANCE':'ACTIVE ASSESSMENT'}),el('h3',{text:'Enter a website.'}),el('p',{text:state.mode==='passive'?'Start with publicly available domain intelligence. No account is required for passive discovery.':'Run deeper checks only against systems you own or are explicitly authorised to assess.'})]),
+el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:state.mode==='passive'?'PUBLIC RECONNAISSANCE':'ACTIVE ASSESSMENT'}),el('h3',{text:'Define your target.'}),el('p',{text:state.mode==='passive'?'Start with publicly available domain intelligence. No account is required for passive discovery.':'Run deeper checks only against systems you own or are explicitly authorised to assess.'})]),
 el('div',{class:'assessment-fields'},fields),
 state.mode==='active'?consent:null,
 el('button',{class:'btn btn--primary assessment-submit',type:'submit',text:state.mode==='passive'?'Start public discovery':'Prepare authorised assessment'}),
