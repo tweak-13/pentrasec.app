@@ -213,34 +213,6 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   }
 
-  /* ---------- research topics ---------- */
-  var list = $('#topics'), data = window.PENTRASEC_DATA;
-  if (list && data) {
-    data.topics.forEach(function (t, i) {
-      var li = document.createElement('li'); li.className = 'topic reveal';
-      var pid = 'topic-' + i;
-      li.innerHTML = '<button class="topic__btn" type="button" aria-expanded="false" aria-controls="' + pid + '">' +
-        '<span class="topic__id"></span><span class="topic__title"></span><span class="topic__sum"></span><span class="topic__icon" aria-hidden="true"></span></button>' +
-        '<div class="topic__more" id="' + pid + '" role="region"><div><div class="topic__inner"><span class="label">What we examine</span><div><ul></ul>' +
-        '<p style="margin-top:20px"><a class="module__link" href="#contact" data-service=""></a></p></div></div></div></div>';
-      $('.topic__id', li).textContent = t.id;
-      $('.topic__title', li).textContent = t.title;
-      $('.topic__sum', li).textContent = t.sum;
-      var ul = $('ul', li); t.looks.forEach(function (l) { var x = document.createElement('li'); x.textContent = l; ul.appendChild(x); });
-      var a = $('a', li); a.setAttribute('data-service', t.service); a.textContent = 'Discuss this area';
-      li.setAttribute('aria-labelledby', ''); li.removeAttribute('aria-labelledby');
-      var btn = $('.topic__btn', li);
-      $('.topic__more', li).setAttribute('aria-label', t.title + ' details');
-      btn.addEventListener('click', function () {
-        var open = !li.classList.contains('is-open');
-        li.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open);
-      });
-      list.appendChild(li);
-      if (reduce || !('IntersectionObserver' in window)) li.classList.add('is-in');
-      else { var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { li.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.05 }); o.observe(li); }
-    });
-  }
-
   /* ---------- module / topic links preselect the contact service ---------- */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-service]');
