@@ -10,7 +10,7 @@ var passiveTools=[
  ['Subfinder','Discover publicly indexed subdomains from passive intelligence sources.','Passive discovery'],
  ['Certificate transparency','Review publicly logged TLS certificates and related hostnames.','Public records'],
  ['DNS records','Resolve public DNS records for the submitted domain.','DNS intelligence'],
- ['HTTP metadata','Collect basic publicly exposed response metadata where the service is connected.','Metadata']
+ ['RDAP / WHOIS','Review publicly available domain registration and registrar metadata.','Registry intelligence']
 ];
 var activeTools=[
  ['Subfinder','Discover subdomains within the explicitly authorised domain scope.','Discovery'],
