@@ -608,5 +608,21 @@
   <script src="main.js" defer></script>
   <script src="experience.js?v=11" defer></script>
   <script src="cinema.js?v=1" defer></script>
+  <script>
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form || form.id !== 'staticTargetForm') return;
+      event.preventDefault();
+      var input = document.getElementById('staticTargetInput');
+      var status = document.getElementById('staticTargetStatus');
+      var value = input ? input.value.trim() : '';
+      if (!value) {
+        if (status) status.textContent = 'Enter a website, domain or IP address first.';
+        if (input) input.focus();
+        return;
+      }
+      if (status) status.textContent = 'Your target was received by the page, but the reconnaissance scanner is not connected yet. No scan has been started. The page will not refresh or discard your target.';
+    });
+  </script>
 </body>
 </html>
