@@ -1,0 +1,25 @@
+services:
+  scanner-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pentrasec/scanner-worker:0.1.0
+    restart: unless-stopped
+    env_file: .env
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: 1.5
+    stop_grace_period: 20s
+    networks:
+      - scanner-egress
+networks:
+  scanner-egress:
+    driver: bridge
