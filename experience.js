@@ -1,5 +1,5 @@
-/* PentraSec — axial pinch-zoom navigation.
-   Wheel/touch moves straight through a stack of flat 2D panels on the Z axis. */
+/* PentraSec — optimised axial pinch-zoom navigation.
+   Wheel/touch moves through flat 2D panels on the Z axis. */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -65,17 +65,21 @@
     function typeNext() {
       if (index >= queue.length) return;
       var item = queue[index++];
-      var charIndex = 0;
-      function tick() {
-        if (charIndex < item.text.length) {
-          item.node.appendChild(document.createTextNode(item.text.charAt(charIndex++)));
-          window.setTimeout(tick, 12);
+      var startedAt = performance.now();
+      var textNode = document.createTextNode('');
+      item.node.appendChild(textNode);
+      function tick(now) {
+        var elapsed = now - startedAt;
+        var visibleChars = Math.min(item.text.length, Math.floor(elapsed / 12) + 1);
+        textNode.nodeValue = item.text.slice(0, visibleChars);
+        if (visibleChars < item.text.length) {
+          window.requestAnimationFrame(tick);
         } else {
           item.node.classList.remove('ps-typing-cursor');
           window.setTimeout(typeNext, 45);
         }
       }
-      tick();
+      window.requestAnimationFrame(tick);
     }
     typeNext();
   }
@@ -198,6 +202,7 @@
       panel.style.zIndex = String(1000 - Math.round(Math.abs(delta) * 100));
       panel.setAttribute('aria-hidden', Math.abs(delta) > .55 ? 'true' : 'false');
       panel.classList.toggle('ps-orbit-active', Math.abs(delta) < .5);
+      panel.classList.toggle('ps-orbit-near', Math.abs(delta) < 1.5);
       if (Math.abs(delta) < .5) {
         panel.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-in'); });
         startPanelTyping(panel);
