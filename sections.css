@@ -630,3 +630,7 @@
 .ps-transition__core{filter:drop-shadow(0 0 28px rgba(181,18,38,.2))}
 .ps-transition.is-active .ps-transition__readout{animation:ps-readout-in .55s .12s both}
 @keyframes ps-readout-in{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+
+/* Live passive reconnaissance output */
+.assessment-results-panel{margin-top:1.5rem;display:grid;gap:.8rem}
+.assessment-results__data{display:block;max-width:100%;max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;padding:1rem;border:1px solid rgba(255,255,255,.12);background:#0b0b0d;color:#f3f0ed;border-radius:.65rem;font: .82rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
