@@ -133,3 +133,17 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   position:relative;
   z-index:1;
 }
+
+
+/* Performance: opaque panels do not need expensive backdrop filtering.
+   Keep GPU promotion limited to the active panel and its immediate neighbours. */
+.ps-orbit-mode main>section,
+.ps-orbit-mode footer.footer{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  will-change:auto!important;
+}
+.ps-orbit-mode main>section.ps-orbit-near,
+.ps-orbit-mode footer.footer.ps-orbit-near{
+  will-change:transform,opacity!important;
+}
