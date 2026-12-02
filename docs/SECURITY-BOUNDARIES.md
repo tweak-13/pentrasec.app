@@ -15,6 +15,6 @@ PentraSec is intended for assessments of websites and infrastructure that the cu
 
 ## Current status
 
-The repository foundation does not yet include a deployed scanner worker, target proof-of-control verifier, queue, result ingestion service or production assessment capability. Assessment requests are stored with status requested and return execution: not_started.
+The repository now includes a scanner-worker container source and a GHCR build workflow. The worker is not yet deployed to a private host. Assessment requests still require the host, service-role secret, network egress firewall, target proof-of-control workflow, durable queue/heartbeat, cancellation and independent testing before production capability can be enabled.
 
 Do not connect a scanner until the release gates in the implementation roadmap are met.
