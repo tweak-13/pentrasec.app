@@ -84,35 +84,7 @@
     typeNext();
   }
 
-  function insertTransitionPanels() {
-    var main = document.querySelector('main');
-    if (!main) return;
-    var pages = Array.prototype.slice.call(main.querySelectorAll(':scope > section'));
-    var footer = document.querySelector('footer.footer');
-    if (footer) pages.push(footer);
-
-    // Insert one real, full-screen black navigation panel between every
-    // neighbouring page. Existing transition panels already fulfil that gap.
-    for (var i = 1; i < pages.length; i++) {
-      var previous = pages[i - 1];
-      var next = pages[i];
-      if (previous.classList.contains('section--transition-gap') ||
-          next.classList.contains('section--transition-gap')) continue;
-
-      var gap = document.createElement('section');
-      gap.className = 'section section--transition-gap';
-      gap.setAttribute('data-spy', 'transition');
-      gap.setAttribute('data-ps-generated-gap', 'true');
-      gap.setAttribute('aria-label', 'Blank transition page');
-      gap.setAttribute('aria-hidden', 'true');
-      next.parentNode.insertBefore(gap, next);
-      pages.splice(i, 0, gap);
-      i++;
-    }
-  }
-
   function collectPanels() {
-    insertTransitionPanels();
     panels = Array.prototype.slice.call(document.querySelectorAll('main > section'));
     var footer = document.querySelector('footer.footer');
     if (footer) panels.push(footer);
