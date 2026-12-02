@@ -147,3 +147,12 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 .ps-orbit-mode footer.footer.ps-orbit-near{
   will-change:transform,opacity!important;
 }
+
+/* A deliberately empty, full-screen orbit panel between the intro and target setup. */
+.section--transition-gap {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 !important;
+  background: #000;
+  border: 0;
+}
