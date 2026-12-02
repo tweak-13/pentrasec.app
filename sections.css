@@ -467,7 +467,7 @@
 
 
 /* ---------- intelligence interface: full-width workspace navigation ---------- */
-#platform .app {
+#assessment .app {
   margin-top:clamp(34px,5vw,64px);
   position:relative;
   border:1px solid rgba(255,255,255,.13);
@@ -475,7 +475,7 @@
   background:#050505;
   box-shadow:0 28px 90px -44px rgba(181,18,38,.28), 0 0 0 1px rgba(181,18,38,.07);
 }
-#platform .app::before {
+#assessment .app::before {
   content:"";
   position:absolute;
   z-index:2;
@@ -485,21 +485,21 @@
   opacity:.9;
   pointer-events:none;
 }
-#platform .app__bar {
+#assessment .app__bar {
   min-height:54px;
   padding:13px 20px;
   background:#080808;
   border-bottom:1px solid rgba(255,255,255,.1);
 }
-#platform .app__crumbs { font-size:11px; letter-spacing:.04em; }
-#platform .badge--demo { border-radius:3px; }
-#platform .app__body {
+#assessment .app__crumbs { font-size:11px; letter-spacing:.04em; }
+#assessment .badge--demo { border-radius:3px; }
+#assessment .app__body {
   display:block;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(181,18,38,.055), transparent 58%),
     #050505;
 }
-#platform .app__side {
+#assessment .app__side {
   display:flex;
   flex-direction:row;
   align-items:center;
@@ -512,8 +512,8 @@
   background:#090909;
   scrollbar-width:none;
 }
-#platform .app__side::-webkit-scrollbar { display:none; }
-#platform .side-btn {
+#assessment .app__side::-webkit-scrollbar { display:none; }
+#assessment .side-btn {
   position:relative;
   flex:none;
   min-height:40px;
@@ -524,17 +524,17 @@
   font-size:12px;
   letter-spacing:.015em;
 }
-#platform .side-btn:hover {
+#assessment .side-btn:hover {
   color:#eee;
   background:rgba(255,255,255,.035);
 }
-#platform .side-btn.is-active {
+#assessment .side-btn.is-active {
   color:#fff;
   background:rgba(181,18,38,.105);
   box-shadow:inset 0 -2px 0 var(--acc);
 }
-#platform .side-btn.is-active .ico { color:#e34b5b; }
-#platform .app__side-note {
+#assessment .side-btn.is-active .ico { color:#e34b5b; }
+#assessment .app__side-note {
   display:block;
   flex:none;
   margin:0 0 0 auto;
@@ -545,43 +545,43 @@
   white-space:nowrap;
   color:#777;
 }
-#platform .app__side-note span { color:#ddd; font-family:var(--mono); }
-#platform .app__main {
+#assessment .app__side-note span { color:#ddd; font-family:var(--mono); }
+#assessment .app__main {
   padding:clamp(20px,3vw,34px);
   gap:20px;
 }
-#platform .overview-layout { gap:22px; }
-#platform .overview-head {
+#assessment .overview-layout { gap:22px; }
+#assessment .overview-head {
   padding:2px 0 14px;
   border-bottom:1px solid rgba(255,255,255,.1);
 }
-#platform .overview-title { font-size:clamp(1.7rem,2.7vw,2.25rem); }
-#platform .overview-subtitle { font-size:14px; }
-#platform .overview-layout .kpis {
+#assessment .overview-title { font-size:clamp(1.7rem,2.7vw,2.25rem); }
+#assessment .overview-subtitle { font-size:14px; }
+#assessment .overview-layout .kpis {
   border-radius:4px;
   border-color:rgba(255,255,255,.12);
 }
-#platform .overview-layout .kpi {
+#assessment .overview-layout .kpi {
   min-height:112px;
   padding:22px;
   background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
 }
-#platform .overview-layout .kpi b { font-size:clamp(2rem,3.2vw,2.7rem); }
-#platform .overview-grid { gap:16px; }
-#platform .overview-grid .card {
+#assessment .overview-layout .kpi b { font-size:clamp(2rem,3.2vw,2.7rem); }
+#assessment .overview-grid { gap:16px; }
+#assessment .overview-grid .card {
   border-radius:4px;
   border-color:rgba(255,255,255,.11);
   background:linear-gradient(145deg,#0b0b0b,#060606);
 }
-#platform .overview-grid .card__head { border-color:rgba(255,255,255,.1); }
-#platform .surface-callout { border-radius:3px; }
-#platform .overview-environment { border-radius:3px; }
+#assessment .overview-grid .card__head { border-color:rgba(255,255,255,.1); }
+#assessment .surface-callout { border-radius:3px; }
+#assessment .overview-environment { border-radius:3px; }
 @media (max-width:760px) {
-  #platform .app__side { padding:8px 10px; }
-  #platform .app__side-note { display:none; }
-  #platform .side-btn { padding:10px 11px; font-size:11px; }
-  #platform .app__main { padding:18px 14px; }
-  #platform .overview-head { padding-bottom:14px; }
+  #assessment .app__side { padding:8px 10px; }
+  #assessment .app__side-note { display:none; }
+  #assessment .side-btn { padding:10px 11px; font-size:11px; }
+  #assessment .app__main { padding:18px 14px; }
+  #assessment .overview-head { padding-bottom:14px; }
 }
 
 
