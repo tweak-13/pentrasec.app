@@ -135,6 +135,27 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 }
 
 
+/* Previous-page depth shadow: keep the orbital page silhouette visible behind the active panel. */
+.ps-orbit-mode main>section.ps-orbit-active,
+.ps-orbit-mode footer.footer.ps-orbit-active{
+  overflow:visible!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 0 1px rgba(181,18,38,.14)!important;
+}
+.ps-orbit-mode main>section.ps-orbit-active:after,
+.ps-orbit-mode footer.footer.ps-orbit-active:after{
+  content:"";
+  display:block!important;
+  position:absolute;
+  z-index:-1;
+  inset:10px -14px -14px 14px;
+  pointer-events:none;
+  background:linear-gradient(145deg,rgba(28,8,12,.72),rgba(3,3,3,.94));
+  border:1px solid rgba(181,18,38,.18);
+  box-shadow:0 18px 55px rgba(0,0,0,.62);
+  transform:translate3d(0,0,-28px);
+  opacity:.72;
+}
+
 /* Performance: opaque panels do not need expensive backdrop filtering.
    Keep GPU promotion limited to the active panel and its immediate neighbours. */
 .ps-orbit-mode main>section,
