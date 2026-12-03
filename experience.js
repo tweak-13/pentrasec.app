@@ -117,6 +117,16 @@
   }
 
   function clamp(v) { return Math.max(0, Math.min(Math.max(0, panels.length - 1), v)); }
+  window.__psNavigateTo = function (id) {
+    var node = document.getElementById(id);
+    var panel = node && node.closest('[data-ps-orbit-panel]');
+    if (!panel) return false;
+    target = clamp(Number(panel.getAttribute('data-ps-orbit-panel')));
+    panel.scrollTop = 0;
+    requestRender();
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    return true;
+  };
   function panelCanScroll(panel, delta) {
     if (!panel || panel.scrollHeight <= panel.clientHeight + 2) return false;
     return delta > 0
