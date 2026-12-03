@@ -157,9 +157,3 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   border: 0;
 }
 
-
-/* Completely empty black transition pages between PentraSec destinations. */
-.ps-blank-page{display:block!important;min-height:100vh!important;height:100vh!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#030303!important;border:0!important;box-shadow:none!important}
-.ps-blank-page:before,.ps-blank-page:after{display:none!important;content:none!important}
-.ps-orbit-mode main>section.ps-blank-page{position:absolute!important;inset:0!important;min-height:0!important;height:100%!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#030303!important}
-.ps-orbit-mode.ps-blank-active header.nav,.ps-orbit-mode.ps-blank-active .nav,.ps-orbit-mode.ps-blank-active .site-header{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
