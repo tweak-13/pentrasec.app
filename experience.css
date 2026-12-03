@@ -157,3 +157,78 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   border: 0;
 }
 
+
+
+/* SERVICES PAGE — restore a clean, aligned content flow */
+.ps-experience #services {
+  overflow: hidden;
+}
+.ps-experience #services > .container {
+  position: relative;
+  display: block;
+  width: min(100% - (var(--gutter) * 2), var(--container, 1240px));
+  margin-inline: auto;
+  transform: none;
+  transform-style: flat;
+}
+.ps-experience #services .section-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto clamp(42px, 6vw, 72px);
+  transform: none;
+}
+.ps-experience #services .section-head > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ps-experience #services .modules {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  align-items: stretch;
+  transform: none;
+}
+.ps-experience #services .module {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  min-width: 0;
+  min-height: 300px;
+  padding: clamp(22px, 3vw, 34px);
+  transform: none;
+  transform-style: flat;
+}
+.ps-experience #services .module__top,
+.ps-experience #services .module h3,
+.ps-experience #services .module p {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+}
+.ps-experience #services .module h3 {
+  line-height: 1.16;
+  margin: 0;
+}
+.ps-experience #services .module p {
+  line-height: 1.55;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .ps-experience #services .modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ps-experience #services .module {
+    min-height: 0;
+  }
+}
