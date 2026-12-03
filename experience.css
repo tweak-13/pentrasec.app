@@ -327,39 +327,3 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   margin-inline: auto;
 }
 
-
-/* Focused-panel mode: page copy is never ghosted; depth remains as a silent shadow. */
-.ps-orbit-mode main>section,
-.ps-orbit-mode footer.footer {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-.ps-orbit-mode main>section.ps-orbit-active,
-.ps-orbit-mode footer.footer.ps-orbit-active {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  isolation: isolate;
-  overflow: visible;
-  box-shadow:
-    0 34px 90px rgba(0,0,0,.78),
-    0 0 0 1px rgba(181,18,38,.12),
-    0 22px 54px rgba(181,18,38,.055);
-}
-/* A content-free rear layer preserves the layered-page / previous-page shadow motif. */
-.ps-orbit-mode main>section.ps-orbit-active::before,
-.ps-orbit-mode footer.footer.ps-orbit-active::before {
-  content: "";
-  display: block !important;
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  opacity: .7;
-  background: linear-gradient(135deg, rgba(181,18,38,.075), rgba(12,12,12,.96) 42%, #030303);
-  border: 1px solid rgba(181,18,38,.16);
-  border-radius: 2px;
-  box-shadow: 0 18px 48px rgba(0,0,0,.65);
-  transform: translate3d(9px, 9px, -24px);
-}
