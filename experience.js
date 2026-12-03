@@ -195,6 +195,7 @@
     var center = Math.round(position);
     if (center !== activeIndex) activeIndex = center;
 
+    doc.classList.toggle("ps-blank-active", !!(panels[center] && panels[center].classList.contains("ps-blank-page")));
     panels.forEach(function (panel, i) {
       var delta = i - position;
       // Every section stays on the same central axis: progress is a straight
