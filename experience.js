@@ -204,16 +204,13 @@
       // upcoming and previous sections occupy distinct visual lanes.
       var x = delta > .001 ? Math.min(1, delta) * 8 : (delta < -.001 ? -Math.min(1, Math.abs(delta)) * 8 : 0);
       var scale = Math.max(.34, 1 / (1 + Math.abs(delta) * .34));
-      // Keep neighbouring panels completely hidden. Showing even faint
-      // neighbouring text causes page content to ghost over the active page,
-      // especially in Firefox on mobile during zoom transitions.
-      var isActive = Math.abs(delta) < .5;
+      var opacity = Math.max(0, 1 - Math.abs(delta) * .92);
       panel.style.transform = 'translate3d(' + x.toFixed(1) + 'vw,0,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(4) + ')';
-      panel.style.opacity = isActive ? '1' : '0';
-      panel.style.visibility = isActive ? 'visible' : 'hidden';
-      panel.style.pointerEvents = isActive ? 'auto' : 'none';
-      panel.style.zIndex = isActive ? '1000' : '0';
-      panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+      panel.style.opacity = opacity.toFixed(3);
+      panel.style.visibility = Math.abs(delta) > 1.35 ? 'hidden' : 'visible';
+      panel.style.pointerEvents = Math.abs(delta) < .48 ? 'auto' : 'none';
+      panel.style.zIndex = String(1000 - Math.round(Math.abs(delta) * 100));
+      panel.setAttribute('aria-hidden', Math.abs(delta) > .55 ? 'true' : 'false');
       panel.classList.toggle('ps-orbit-active', Math.abs(delta) < .5);
       panel.classList.toggle('ps-orbit-near', Math.abs(delta) < 1.5);
       if (Math.abs(delta) < .5) {
