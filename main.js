@@ -94,9 +94,11 @@
     if (!target) return;
     var wasOpen = menu.classList.contains('is-open');
     if (doc.classList.contains('ps-orbit-mode')) {
+      e.preventDefault();
       if (wasOpen) setMenu(false);
+      if (typeof window.__psNavigateTo === 'function') window.__psNavigateTo(id);
       if (target.tabIndex < 0 && !/^(A|BUTTON|INPUT)$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
-      return; // experience.js performs the smooth axial pinch-zoom between panels.
+      return;
     }
     e.preventDefault();
     if (wasOpen) { document.body.classList.remove('is-locked'); menu.classList.remove('is-open'); menu.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); }
