@@ -11,10 +11,10 @@
   var depth = 980, activeIndex = 0;
   var world = document.getElementById('psWorld');
 
-  // Every full page load starts from Home, never a previously opened section.
+  // Every refresh returns to the canonical site homepage, clearing all section endpoints.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (location.hash && history.replaceState) {
-    history.replaceState(null, '', location.pathname + location.search);
+  if ((location.pathname !== '/' || location.search || location.hash) && history.replaceState) {
+    history.replaceState(null, '', '/');
   }
   window.scrollTo(0, 0);
 
