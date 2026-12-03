@@ -138,7 +138,6 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 /* Previous-page depth shadow: keep the orbital page silhouette visible behind the active panel. */
 .ps-orbit-mode main>section.ps-orbit-active,
 .ps-orbit-mode footer.footer.ps-orbit-active{
-  overflow:visible!important;
   box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 0 1px rgba(181,18,38,.14)!important;
 }
 .ps-orbit-mode main>section.ps-orbit-active:after,
