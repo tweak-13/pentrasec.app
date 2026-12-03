@@ -11,6 +11,13 @@
   var depth = 980, activeIndex = 0;
   var world = document.getElementById('psWorld');
 
+  // Every full page load starts from Home, never a previously opened section.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash && history.replaceState) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  window.scrollTo(0, 0);
+
   function dismissIntro() {
     if (!intro || intro.classList.contains('is-exiting')) return;
     if (reduce) {
