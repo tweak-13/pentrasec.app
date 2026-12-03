@@ -357,10 +357,3 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   margin-inline: auto;
 }
 
-
-/* A deliberate empty orbit panel between PTaaS outcomes and the platform page. */
-.ps-orbit-mode #ptaas-outcomes-gap {
-  background: #030303 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
