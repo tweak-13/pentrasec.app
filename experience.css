@@ -235,3 +235,18 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
     min-height: 0;
   }
 }
+
+
+/* Keep the focused page's typography unmistakably legible over adjacent panels. */
+.ps-orbit-mode main>section.ps-orbit-active,
+.ps-orbit-mode footer.footer.ps-orbit-active {
+  background-color: #030303 !important;
+  isolation: isolate;
+}
+.ps-orbit-mode main>section.ps-orbit-active :is(h1,h2,h3,h4,h5,h6,p,a,button,label,li,span,strong,b,small,em),
+.ps-orbit-mode footer.footer.ps-orbit-active :is(h1,h2,h3,h4,h5,h6,p,a,button,label,li,span,strong,b,small,em) {
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: .15px currentColor;
+}
