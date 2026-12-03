@@ -5,7 +5,7 @@
 'use strict';
 var main=document.getElementById('appMain'),app=document.getElementById('app'),viewLabel=document.getElementById('appView');
 if(!main||!app)return;
-var state={view:'overview',mode:'passive',profile:'web',target:'',authorised:false,result:null};
+var state={view:'overview',target:'',result:null};
 var passiveTools=[
  ['Certificate transparency','Review publicly logged TLS certificates and related hostnames.','Public records'],
  ['DNS records','Resolve public DNS records for the submitted domain.','DNS intelligence'],
@@ -64,25 +64,17 @@ if(/^(?:\d{1,3}\.){3}\d{1,3}$/.test(v)){var o=v.split('.').map(Number);if(o.ever
 if(/^[0-9a-f:]+$/i.test(v)&&v.indexOf(':')>=0)return{value:v,kind:'ip'};return null;}
 function overview(){
 var target=el('input',{id:'assessmentTarget',type:'text',placeholder:'example.com',autocomplete:'url',spellcheck:'false','aria-describedby':'targetHelp'});target.value=state.target;target.addEventListener('input',function(){state.target=target.value;});
-var mode=el('select',{id:'assessmentMode','aria-label':'Assessment mode'},[el('option',{value:'passive',text:'Public passive reconnaissance — no account required'}),el('option',{value:'active',text:'Active security testing — authorised targets only'})]);mode.value=state.mode;mode.addEventListener('change',function(){state.mode=mode.value;render();});
-var profile=el('select',{id:'assessmentProfile','aria-label':'Assessment profile'},[el('option',{value:'web',text:'Web application'}),el('option',{value:'infrastructure',text:'Infrastructure / IP'})]);profile.value=state.profile;profile.addEventListener('change',function(){state.profile=profile.value;render();});
-var consentInput=el('input',{id:'scopeConsent',type:'checkbox'});consentInput.checked=state.authorised;consentInput.addEventListener('change',function(){state.authorised=consentInput.checked;});
-var consent=el('label',{class:'scope-consent',for:'scopeConsent'},[consentInput,el('span',{text:'I own this target or have explicit written permission to perform active security testing within its scope.'})]);
-var fields=[el('div',{class:'assessment-field assessment-field--target'},[el('label',{for:'assessmentTarget',text:'Website or domain'}),target,el('p',{id:'targetHelp',class:'view-note',text:'Examples: example.com · https://example.com'})]),el('div',{class:'assessment-field'},[el('label',{for:'assessmentMode',text:'Discovery mode'}),mode])];
-if(state.mode==='active')fields.push(el('div',{class:'assessment-field'},[el('label',{for:'assessmentProfile',text:'Assessment profile'}),profile]));
+var fields=[el('div',{class:'assessment-field assessment-field--target'},[el('label',{for:'assessmentTarget',text:'Website or domain'}),target,el('p',{id:'targetHelp',class:'view-note',text:'Examples: example.com · https://example.com'})])];
 var form=el('form',{class:'assessment-form',novalidate:'novalidate'},[
-el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:state.mode==='passive'?'PUBLIC RECONNAISSANCE':'ACTIVE ASSESSMENT'}),el('h3',{text:'Define your target.'}),el('p',{text:state.mode==='passive'?'Start with publicly available domain intelligence. No account is required for passive discovery.':'Run deeper checks only against systems you own or are explicitly authorised to assess.'})]),
+el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:'PUBLIC RECONNAISSANCE'}),el('h3',{text:'Define your target.'}),el('p',{text:'Start with publicly available domain intelligence. No account is required for passive discovery.'})]),
 el('div',{class:'assessment-fields'},fields),
-state.mode==='active'?consent:null,
-el('button',{class:'btn btn--primary assessment-submit',type:'submit',text:state.mode==='passive'?'Start public discovery':'Prepare authorised assessment'}),
-el('p',{id:'assessmentStatus',class:'assessment-status',role:'status','aria-live':'polite',text:state.mode==='passive'?'Public passive discovery selected. No account is required.':'Active testing requires verified scope, explicit authorisation and an available scanner service.'})]);
+el('button',{class:'btn btn--primary assessment-submit',type:'submit',text:'Start public discovery'}),
+el('p',{id:'assessmentStatus',class:'assessment-status',role:'status','aria-live':'polite',text:'Public passive discovery selected. No account is required.'})]);
 form.addEventListener('submit',function(e){e.preventDefault();var parsed=parseTarget(target.value);if(!parsed){status('Enter a valid website or domain.','error');target.focus();return;}
-if(state.mode==='active'&&!state.authorised){status('Confirm that you own the target or have explicit written permission for active testing.','error');consentInput.focus();return;}
-if(state.mode==='passive'){if(parsed.kind!=='domain'){status('Public passive reconnaissance accepts domain names only. Enter a domain such as example.com.','error');return;}runPublicRecon(parsed.value,form);return;}
-status('Target format accepted: '+parsed.value+'. Active assessment is not available until the target is verified, the testing scope is authorised and scanner workers are deployed. No scan has been started.','warning');});
-var tools=state.mode==='passive'?passiveTools:(state.profile==='infrastructure'?infraTools:activeTools);
-var engines=el('section',{class:'assessment-engines'},[el('div',{class:'assessment-section-head'},[el('div',{},[el('span',{class:'label',text:'TESTING TECHNOLOGIES'}),el('h3',{text:state.mode==='passive'?'Public intelligence sources':(state.profile==='infrastructure'?'Infrastructure assessment':'Web application assessment')}),el('p',{text:state.mode==='passive'?'Passive sources and low-impact public metadata used to build an initial picture of a domain.': 'Subfinder, httpx, Katana and Nuclei are planned for scoped, permission-based testing.'})]),el('span',{class:'engine-count',text:tools.length+' engines'})]),el('div',{class:'engine-grid'},tools.map(toolCard))]);
-var note=el('div',{class:'assessment-note'},[el('strong',{text:'Execution status'}),el('p',{text:state.mode==='passive'?'Public DNS, certificate-transparency and RDAP lookups are connected. Results are returned live by the PentraSec backend.':'Active scanner workers and the job queue are not deployed. Active testing remains limited to verified, explicitly authorised targets.'})]);
+if(parsed.kind!=='domain'){status('Public passive reconnaissance accepts domain names only. Enter a domain such as example.com.','error');return;}runPublicRecon(parsed.value,form);});
+var tools=passiveTools;
+var engines=el('section',{class:'assessment-engines'},[el('div',{class:'assessment-section-head'},[el('div',{},[el('span',{class:'label',text:'TESTING TECHNOLOGIES'}),el('h3',{text:'Public intelligence sources'}),el('p',{text:'Passive sources and low-impact public metadata used to build an initial picture of a domain.'})]),el('span',{class:'engine-count',text:tools.length+' engines'})]),el('div',{class:'engine-grid'},tools.map(toolCard))]);
+var note=el('div',{class:'assessment-note'},[el('strong',{text:'Execution status'}),el('p',{text:'Public DNS, certificate-transparency and RDAP lookups are connected. Results are returned live by the PentraSec backend.'})]);
 return el('div',{class:'app__main-inner assessment-layout'},[form,engines,note]);
 }
 function toolsView(){return el('div',{class:'app__main-inner assessment-layout'},[el('div',{class:'assessment-form__heading'},[el('span',{class:'label',text:'ENGINE CATALOGUE'}),el('h3',{text:'The testing toolchain.'}),el('p',{text:'PentraSec is being organised around passive discovery first, followed by permission-scoped active assessment.'})]),el('div',{class:'engine-grid'},passiveTools.concat(activeTools,infraTools).map(toolCard)),el('div',{class:'assessment-note'},[el('strong',{text:'Execution model'}),el('p',{text:'Passive public intelligence is intended to be open to visitors. Active crawling and vulnerability checks require explicit permission, scope enforcement, rate limits and deployed scanner workers.'})])]);}
