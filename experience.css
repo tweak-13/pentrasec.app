@@ -179,6 +179,57 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 
 
 
+/* SECURITY TESTING + SERVICES — shared page geometry to prevent copy collisions. */
+.ps-experience #security-testing,
+.ps-experience #services {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ps-experience #security-testing > .container,
+.ps-experience #services > .container {
+  position: relative;
+  display: block;
+  width: min(100% - (var(--gutter) * 2), var(--container, 1240px));
+  margin-inline: auto;
+  transform: none !important;
+  transform-style: flat !important;
+}
+.ps-experience #security-testing .section-head,
+.ps-experience #services .section-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto clamp(42px, 6vw, 72px);
+  transform: none !important;
+  transform-style: flat !important;
+}
+.ps-experience #security-testing .section-head > *,
+.ps-experience #services .section-head > * {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+}
+.ps-experience #security-testing .section-head h2,
+.ps-experience #services .section-head h2 {
+  max-width: 100%;
+  line-height: 1.08;
+  margin-block: 0;
+}
+.ps-experience #security-testing .section-head__sub,
+.ps-experience #services .section-head__sub {
+  max-width: 760px;
+  line-height: 1.55;
+  margin-block: 0;
+}
+
+/* Services cards stay in their own flow beneath the shared page heading. */
 /* SERVICES PAGE — restore a clean, aligned content flow */
 .ps-experience #services {
   overflow-x: hidden;
