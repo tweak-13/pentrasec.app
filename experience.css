@@ -250,3 +250,51 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
   text-shadow: none !important;
   -webkit-text-stroke: .15px currentColor;
 }
+
+
+/* PTaaS page alignment: keep the intro in normal document flow in orbit mode. */
+.ps-orbit-mode #ptaas {
+  background: #030303 !important;
+}
+.ps-orbit-mode #ptaas > .container {
+  width: min(100% - (var(--gutter) * 2), 1180px);
+  margin-inline: auto;
+}
+.ps-orbit-mode #ptaas .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto clamp(40px, 6vh, 68px);
+}
+.ps-orbit-mode #ptaas .section-head > * {
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
+}
+.ps-orbit-mode #ptaas .about {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 80px);
+}
+.ps-orbit-mode #ptaas .about__intro {
+  position: static !important;
+  top: auto !important;
+  align-self: start;
+  min-width: 0;
+}
+.ps-orbit-mode #ptaas .about__intro h3,
+.ps-orbit-mode #ptaas .about__text,
+.ps-orbit-mode #ptaas .principle h3,
+.ps-orbit-mode #ptaas .principle p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .ps-orbit-mode #ptaas .about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
