@@ -298,3 +298,31 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
     gap: 28px;
   }
 }
+
+
+/* PTaaS outcomes is a distinct orbit page directly after the PTaaS overview. */
+.ps-orbit-mode #ptaas-outcomes {
+  background: #030303 !important;
+}
+.ps-orbit-mode #ptaas-outcomes > .container {
+  width: min(100% - (var(--gutter) * 2), 1180px);
+  margin-inline: auto;
+}
+.ps-orbit-mode #ptaas-outcomes .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto clamp(36px, 5vh, 60px);
+}
+.ps-orbit-mode #ptaas-outcomes .section-head > * {
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
+}
+.ps-orbit-mode #ptaas-outcomes .principles {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+}
