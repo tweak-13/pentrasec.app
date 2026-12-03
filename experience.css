@@ -161,7 +161,10 @@ html.ps-orbit-mode body{position:fixed;inset:0;width:100%;overflow:hidden!import
 
 /* SERVICES PAGE — restore a clean, aligned content flow */
 .ps-experience #services {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .ps-experience #services > .container {
   position: relative;
